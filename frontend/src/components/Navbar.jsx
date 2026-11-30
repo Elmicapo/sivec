@@ -4,8 +4,8 @@ import { useAuth } from '../context/AuthContext'
 
 const ENLACES_PUBLICOS = [
   ['/disciplinas', 'Disciplinas'],
-  ['/#estado-escenarios', 'Escenarios'],
-  ['/#cronogramas', 'Cronogramas'],
+  ['/escenarios', 'Escenarios'],
+  ['/agenda', 'Cronogramas'],
   ['/reportar', 'Veeduría'],
   ['/seguimiento', 'Seguimiento'],
 ]
@@ -13,6 +13,8 @@ const ENLACES_PUBLICOS = [
 const ENLACES_ROL = {
   ADMINISTRATIVO: [
     ['/admin', 'Administrar oferta'],
+    ['/admin/escenarios', 'Administrar escenarios'],
+    ['/admin/informes', 'Informes'],
     ['/admin/solicitudes-entrenadores', 'Vinculación de entrenadores'],
     ['/entrenadores', 'Entrenadores'],
   ],

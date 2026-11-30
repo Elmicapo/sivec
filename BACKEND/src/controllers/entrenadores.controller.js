@@ -273,7 +273,8 @@ const {
 // Buscar entrenadores por nombre o deporte (ADMINISTRATIVO, DEPORTISTA)
 const buscarEntrenadores = async (req, res) => {
     const { nombre, deporte } = req.query;
-    let sql = 'SELECT * FROM v_rep_entrenadores WHERE 1=1';
+    const contacto = req.usuario.rol === 'ADMINISTRATIVO' ? ', correo_electronico, telefono' : '';
+    let sql = `SELECT id_persona, nombre_completo, deportes${contacto} FROM v_rep_entrenadores WHERE 1=1`;
     const params = [];
     if (nombre)  { sql += ' AND nombre_completo LIKE ?'; params.push(`%${nombre}%`); }
     if (deporte) { sql += ' AND deportes LIKE ?';        params.push(`%${deporte}%`); }

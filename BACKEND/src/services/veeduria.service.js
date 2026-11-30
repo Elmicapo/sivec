@@ -573,18 +573,16 @@ Consulta: ${correo.web}/seguimiento`,
         async obtenerHistorialEscenario(idEscenario) {
             await assertMigrationsApplied(pool);
             const [rows] = await pool.query(
-                `SELECT r.id_reporte, r.estado_propuesto, r.descripcion, r.fecha_reporte,
-                        r.estado_reporte, r.id_cmj_valida, pv.nombre_completo AS validado_por,
-                        r.fecha_validacion, r.observacion_cmj, r.id_cmj_oficializa,
-                        po.nombre_completo AS oficializado_por, r.fecha_oficializacion,
+                `SELECT r.id_reporte, r.estado_propuesto, r.fecha_reporte, r.estado_reporte,
+                        pv.nombre_completo AS validado_por, r.fecha_validacion,
                         h.estado_anterior, h.estado_nuevo AS estado_oficializado,
                         h.fecha_cambio AS fecha_cambio_semaforo
                    FROM reporte_veeduria r
+                   JOIN escenario e ON e.id_escenario = r.id_escenario AND e.activo
                    LEFT JOIN persona pv ON pv.id_persona = r.id_cmj_valida
-                   LEFT JOIN cmj_consejero co ON co.id_persona = r.id_cmj_oficializa
-                   LEFT JOIN persona po ON po.id_persona = co.id_persona
                    LEFT JOIN historial_estado_escenario h ON h.id_reporte = r.id_reporte
-                  WHERE r.id_escenario = ?
+                  WHERE r.id_escenario = ? AND r.estado_reporte = 'VALIDADO'
+                    AND r.fecha_oficializacion IS NOT NULL
                   ORDER BY r.fecha_reporte DESC, r.id_reporte DESC`,
                 [idEscenario]
             );

@@ -4,6 +4,7 @@ const { escucharCambios } = require('../services/eventosDisciplinas');
 const {
     obtenerDisciplinasActivas,
     obtenerCronogramaConsolidado,
+    obtenerCronogramaDeportista,
     obtenerHistorialDeportista,
     buscarDisciplinas,
     administrarDisciplinas,
@@ -27,6 +28,7 @@ router.get('/cronograma', obtenerCronogramaConsolidado);
 router.get('/', buscarDisciplinas);
 
 // Deportista / Administrativo
+router.get('/agenda-deportista', verificarToken, permitirRoles('DEPORTISTA', 'ADMINISTRATIVO'), obtenerCronogramaDeportista);
 router.get('/mi-historial', verificarToken, permitirRoles('DEPORTISTA'), obtenerHistorialDeportista);
 
 // Solo Administrativo

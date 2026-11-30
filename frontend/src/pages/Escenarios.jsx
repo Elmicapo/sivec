@@ -148,6 +148,7 @@ function TarjetaEscenario({ escenario }) {
           <span>{escenario.capacidad_aforo} personas</span>
         )}
       </div>
+      <Link className="home-card-link" to={`/escenarios/${escenario.id_escenario}`}>Ver ficha e histórico</Link>
       <Link className="home-card-link" to="/reportar">Reportar el estado</Link>
     </article>
   )
@@ -290,7 +291,7 @@ export default function Escenarios() {
               <Link className="home-button home-button-primary" to="/disciplinas">
                 Explorar disciplinas <Icono nombre="flecha" />
               </Link>
-              <Link className="home-button home-button-quiet" to="/#estado-escenarios">
+              <Link className="home-button home-button-quiet" to="/escenarios">
                 Conocer nuestros escenarios
               </Link>
             </div>
@@ -519,11 +520,11 @@ export default function Escenarios() {
               <Link className="home-button home-button-primary" to="/reportar">
                 Reportar el estado de un escenario <Icono nombre="flecha" />
               </Link>
-              <Link className="home-button home-button-community-secondary" to="/historico-reportes">
+              <Link className="home-button home-button-community-secondary" to="/escenarios">
                 Consultar histórico de reportes
               </Link>
             </div>
-            <p className="home-community-note">Acceso para el CMJ y usuarios administrativos.</p>
+            <p className="home-community-note">Selecciona un escenario para consultar su histórico público.</p>
           </div>
         </div>
       </section>
@@ -537,10 +538,10 @@ export default function Escenarios() {
         <p className="home-footer-disclaimer">Proyecto académico. No representa un portal oficial de la Alcaldía de Apartadó ni del CMJ.</p>
         <div className="home-footer-links">
           <Link to="/disciplinas">Disciplinas</Link>
-          <Link to="/#estado-escenarios">Escenarios</Link>
-          <Link to="/#cronogramas">Cronogramas</Link>
+          <Link to="/escenarios">Escenarios</Link>
+          <Link to="/agenda">Cronogramas</Link>
           <Link to="/reportar">Veeduría</Link>
-          <Link to="/historico-reportes">Histórico de reportes</Link>
+          <Link to="/escenarios">Histórico de reportes</Link>
           <Link to="/login">Iniciar sesión</Link>
           <Link to="/registro">Registrarse</Link>
         </div>

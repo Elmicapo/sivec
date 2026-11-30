@@ -68,3 +68,24 @@ Antes de habilitar los envíos generales, prueba el remitente con una cuenta de 
 3. En Railway configura `SIVEC_MAIL_PROVIDER=gmail`, `SIVEC_MAIL_FROM` con la dirección Gmail sola, `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET` y `GMAIL_REFRESH_TOKEN`. Conserva `SIVEC_PUBLIC_URL` y `SIVEC_MAIL_QUEUE_KEY`. Aplica la migración 007 antes de activar el envío.
 
 Para aplicaciones OAuth externas en modo de prueba, Google suele caducar el token de actualización al cabo de siete días. Gmail admite un volumen limitado y no ofrece la misma garantía de idempotencia que Resend si se pierde la respuesta a un envío ya procesado.
+
+## Comprobaciones para la entrega
+
+Realiza estas pruebas con datos ficticios en una copia de MySQL. Registra por cada
+prueba la fecha, el commit, el entorno, el rol, el resultado y una captura sin datos personales.
+
+| Rol | Recorrido | Resultado esperado |
+| --- | --- | --- |
+| Sin sesión | Abre `/escenarios`, elige un escenario y pasa de la ficha al histórico y a `/agenda`. Cambia los filtros de escenario y disciplina. | La consulta es pública. El histórico muestra solo reportes oficializados y la agenda permite filtrar sin iniciar sesión. |
+| Administrativo | Abre `/admin/escenarios`, crea un escenario de prueba, edita su aforo y vincúlalo desde `/admin`. Crea un horario asociado y da de baja el escenario. | El escenario deja de aparecer en la ficha pública y sus horarios desaparecen de la agenda. |
+| Administrativo | Abre `/admin/informes` y selecciona un deportista inscrito. | El informe presenta la oferta, semáforos, entrenadores e inscritos. La agenda se limita a las inscripciones activas del deportista seleccionado. |
+| Entrenador | Solicita una disciplina desde la agenda, apruébala con una cuenta administrativa y registra un horario. | El selector incorpora la disciplina aprobada y sugiere un escenario vinculado libre. |
+| Deportista | Inscríbete, abre `/agenda` y marca **Solo mis inscripciones activas**. Intenta inscribirte en una disciplina con cupo lleno o con un horario que se cruce. | La agenda se limita a tu cuenta. Se rechazan el cruce y el cupo lleno. |
+| CMJ | Registra un reporte con evidencia, valida con CMJ, consulta el estado oficial y luego oficializa. | La validación conserva el color oficial. La oficialización cambia el color cuando corresponde y publica el resultado sin observaciones internas. |
+| PWA en tablet | Instala, abre el catálogo en línea, activa modo avión, consulta de nuevo y reconecta. | La lectura previamente guardada funciona sin conexión. Al reconectar, se ven datos actualizados. |
+
+Para la prueba con k6, documenta por separado la descarga de 10.000 registros
+y la concurrencia de 10.000 usuarios virtuales. En concurrencia, conserva las
+métricas del tramo de pico, los umbrales, la duración y el entorno donde el equipo
+ejecutó la prueba. Confirma el commit activo y la persistencia de las evidencias
+en Railway antes de usar la web pública en la demostración.

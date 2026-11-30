@@ -22,9 +22,9 @@ const obtenerDisciplinasActivas = async (req, res) => {
 };
 
 // Cronograma con filtros opcionales: ?id_escenario=1&id_entrenador=1&id_disciplina=1
-const obtenerCronogramaConsolidado = async (req, res) => {
+const consultarCronograma = privado => async (req, res) => {
     const { id_escenario, id_entrenador, id_disciplina } = req.query;
-    let sql = 'SELECT * FROM v_cronograma_consolidado WHERE 1=1';
+    let sql = 'SELECT c.* FROM v_cronograma_consolidado c WHERE 1=1';
     const params = [];
     if (id_escenario)  { sql += ' AND id_escenario = ?';  params.push(id_escenario); }
     if (id_entrenador) { sql += ' AND id_entrenador = ?'; params.push(id_entrenador); }
@@ -40,6 +40,9 @@ const obtenerCronogramaConsolidado = async (req, res) => {
     }
 };
 
+
+const obtenerCronogramaConsolidado = consultarCronograma(false);
+const obtenerCronogramaDeportista = consultarCronograma(true);
 
 const crearHistorialDeportistaController = ({ database = db } = {}) => async (req, res) => {
     try {
@@ -346,6 +349,7 @@ const darDeBajaCronograma = async (req, res) => {
 module.exports = {
     obtenerDisciplinasActivas,
     obtenerCronogramaConsolidado,
+    obtenerCronogramaDeportista,
     obtenerHistorialDeportista,
     buscarDisciplinas,
     administrarDisciplinas,

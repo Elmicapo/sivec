@@ -1,0 +1,45 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { getEscenarios } from '../services/veeduriaService'
+
+export default function InventarioEscenarios() {
+  const [consulta, setConsulta] = useState(null)
+  const [color, setColor] = useState('')
+  useEffect(() => {
+    let activa = true
+    getEscenarios()
+      .then(({ data }) => { if (activa) setConsulta({ filas: data.data }) })
+      .catch(() => { if (activa) setConsulta({ error: 'No se pudo cargar el inventario de escenarios.' }) })
+    return () => { activa = false }
+  }, [])
+  const filas = consulta?.filas?.filter(escenario => !color || escenario.estado_semaforo === color)
+
+  return (
+    <main className="offer-page">
+      <div className="offer-container space-y-6">
+        <header className="offer-page-heading"><h1>Escenarios de Apartadó</h1></header>
+        <section className="offer-filter-panel space-y-4">
+          <label className="offer-field max-w-sm">Estado del semáforo
+            <select value={color} onChange={event => setColor(event.target.value)}>
+              <option value="">Todos los estados</option>
+              <option value="VERDE">Verde · En buen estado</option>
+              <option value="AMARILLO">Amarillo · En mantenimiento</option>
+              <option value="ROJO">Rojo · Deteriorado</option>
+            </select>
+          </label>
+          {!consulta && <p role="status">Cargando escenarios…</p>}
+          {consulta?.error && <p role="alert">{consulta.error}</p>}
+          {filas?.length === 0 && <p>No hay escenarios para este filtro.</p>}
+          <ul className="divide-y divide-gray-200">
+            {filas?.map(escenario => (
+              <li key={escenario.id_escenario} className="py-3">
+                <Link className="offer-text-link" to={`/escenarios/${escenario.id_escenario}`}>{escenario.nombre}</Link>
+                <p>{escenario.estado_semaforo} · {escenario.ubicacion}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </main>
+  )
+}

@@ -1,0 +1,80 @@
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import TablaAgenda from '../components/TablaAgenda'
+import { getAgenda } from '../services/entrenadoresService'
+import { useAuth } from '../context/AuthContext'
+import api from '../services/api'
+
+const filtros = [
+  ['id_disciplina', 'disciplina', 'Disciplina'],
+  ['id_escenario', 'escenario', 'Escenario'],
+  ['id_entrenador', 'entrenador', 'Entrenador'],
+]
+
+export default function AgendaPublica() {
+  const [params, setParams] = useSearchParams()
+  const { usuario } = useAuth()
+  const solicitante = params.get('deportista')
+  const idDeportista = usuario?.rol === 'ADMINISTRATIVO' && solicitante ? solicitante : null
+  const miAgenda = usuario?.rol === 'DEPORTISTA' && solicitante === 'mi-agenda'
+  const consultaPrivada = miAgenda || Boolean(idDeportista)
+  const [consulta, setConsulta] = useState(null)
+  const vista = consultaPrivada ? `privada:${usuario.id_persona}:${idDeportista || 'propia'}` : 'publica'
+  const resultado = consulta?.vista === vista ? consulta : { cargando: true }
+
+  useEffect(() => {
+    let activa = true
+    const peticion = consultaPrivada
+      ? api.get('/disciplinas/agenda-deportista', { params: { id_deportista: idDeportista } })
+      : getAgenda()
+    peticion
+      .then(({ data }) => { if (activa) setConsulta({ vista, filas: data.data }) })
+      .catch(() => { if (activa) setConsulta({ vista, error: 'No se pudo cargar la agenda. Vuelve a intentarlo.' }) })
+    return () => { activa = false }
+  }, [consultaPrivada, idDeportista, vista])
+
+  const filas = resultado.filas || []
+  const visibles = filas.filter(fila => filtros.every(([campo]) => !params.get(campo) || String(fila[campo]) === params.get(campo)))
+
+  return (
+    <main className="offer-page">
+      <div className="offer-container space-y-6">
+        <header className="offer-page-heading"><h1>Agenda pública</h1></header>
+        {usuario?.rol === 'DEPORTISTA' && <label className="flex items-center gap-2">
+          <input type="checkbox" checked={miAgenda} onChange={event => {
+            const siguientes = new URLSearchParams(params)
+            if (event.target.checked) siguientes.set('deportista', 'mi-agenda')
+            else siguientes.delete('deportista')
+            setParams(siguientes, { replace: true })
+          }} />
+          Solo mis inscripciones activas
+        </label>}
+        {idDeportista && <p>Horarios de las inscripciones activas del deportista seleccionado.</p>}
+        <div className="offer-filter-panel offer-filter-grid offer-filter-grid-three">
+          {filtros.map(([campo, nombre, etiqueta]) => {
+            const opciones = new Map(filas.map(fila => [String(fila[campo]), fila[nombre]]))
+            const seleccionado = params.get(campo) || ''
+            return (
+              <label key={campo} className="offer-field">
+                {etiqueta}
+                <select value={seleccionado} disabled={resultado.cargando} onChange={event => {
+                  const siguientes = new URLSearchParams(params)
+                  if (event.target.value) siguientes.set(campo, event.target.value)
+                  else siguientes.delete(campo)
+                  setParams(siguientes, { replace: true })
+                }}>
+                  <option value="">Todos</option>
+                  {seleccionado && !opciones.has(seleccionado) && <option value={seleccionado}>Selección sin horarios</option>}
+                  {[...opciones].sort((a, b) => a[1].localeCompare(b[1], 'es')).map(([id, texto]) => <option key={id} value={id}>{texto}</option>)}
+                </select>
+              </label>
+            )
+          })}
+        </div>
+        {resultado.cargando && <p role="status">Cargando horarios…</p>}
+        {resultado.error && <p className="offer-notice error" role="alert">{resultado.error}</p>}
+        {resultado.filas && <TablaAgenda filas={visibles} vacio="No hay horarios para esta selección." />}
+      </div>
+    </main>
+  )
+}

@@ -55,7 +55,7 @@ const validar = (c) => {
 const validarReferencias = async (conn, c, usuario) => {
     const [[d]] = await conn.query("SELECT 1 AS ok FROM disciplina WHERE id_disciplina = ? AND estado = 'ACTIVA' FOR SHARE", [c.id_disciplina]);
     if (!d) return 'La disciplina no existe o está inactiva';
-    const [[e]] = await conn.query('SELECT 1 AS ok FROM escenario WHERE id_escenario = ? AND activo', [c.id_escenario]);
+    const [[e]] = await conn.query('SELECT 1 AS ok FROM escenario WHERE id_escenario = ? AND activo FOR SHARE', [c.id_escenario]);
     if (!e) return 'El escenario no existe o está inactivo';
     const [[t]] = await conn.query('SELECT 1 AS ok FROM entrenador WHERE id_persona = ? AND activo', [c.id_entrenador]);
     if (!t) return 'El entrenador no existe o está inactivo';

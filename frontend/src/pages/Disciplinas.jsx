@@ -212,6 +212,7 @@ export default function Disciplinas() {
                         <dd>{d.inscritos}/{d.cupo_maximo}</dd>
                       </div>
                     </dl>
+                    <Link className="offer-text-link" to={`/agenda?id_disciplina=${d.id_disciplina}`}>Consultar horarios</Link>
                     {usuario?.rol === 'DEPORTISTA' && (
                       <button
                         type="button"

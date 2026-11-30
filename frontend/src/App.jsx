@@ -4,10 +4,15 @@ import Navbar from './components/Navbar';
 import AuthModal from './components/AuthModal';
 import RutaProtegida from './components/RutaProtegida';
 import Escenarios from './pages/Escenarios';
+import InventarioEscenarios from './pages/InventarioEscenarios';
+import DetalleEscenario from './pages/DetalleEscenario';
+import AgendaPublica from './pages/AgendaPublica';
 import Disciplinas from './pages/Disciplinas';
 import Reportar from './pages/Reportar';
 import PruebaLatencia from './pages/PruebaLatencia';
 import AdminDisciplinas from './pages/AdminDisciplinas';
+import AdminEscenarios from './pages/AdminEscenarios';
+import InformeGeneral from './pages/InformeGeneral';
 import SolicitudesEntrenadores from './pages/SolicitudesEntrenadores';
 import MiHistorial from './pages/MiHistorial';
 import PanelCMJ from './pages/PanelCMJ';
@@ -76,6 +81,9 @@ function App() {
       <Routes location={backgroundLocation}>
         {/* Vistas Públicas */}
         <Route path="/" element={<Escenarios />} />
+        <Route path="/agenda" element={<AgendaPublica />} />
+        <Route path="/escenarios" element={<InventarioEscenarios />} />
+        <Route path="/escenarios/:id" element={<DetalleEscenario />} />
         <Route path="/disciplinas" element={<Disciplinas />} />
         <Route path="/reportar" element={<Reportar />} />
         <Route path="/seguimiento" element={<SeguimientoVeeduria />} />
@@ -95,6 +103,8 @@ function App() {
         {/* Vistas Protegidas */}
         <Route path="/admin/prueba-latencia" element={<RutaProtegida roles={['ADMINISTRATIVO']}><PruebaLatencia /></RutaProtegida>} />
         <Route path="/admin" element={<RutaProtegida roles={['ADMINISTRATIVO']}><AdminDisciplinas /></RutaProtegida>} />
+        <Route path="/admin/escenarios" element={<RutaProtegida roles={['ADMINISTRATIVO']}><AdminEscenarios /></RutaProtegida>} />
+        <Route path="/admin/informes" element={<RutaProtegida roles={['ADMINISTRATIVO']}><InformeGeneral /></RutaProtegida>} />
         <Route path="/admin/solicitudes-entrenadores" element={<RutaProtegida roles={['ADMINISTRATIVO']}><SolicitudesEntrenadores /></RutaProtegida>} />
         
         {/* RUTA CORREGIDA: Asignada a ENTRENADOR y ADMINISTRATIVO bajo /entrenador/agenda */}
