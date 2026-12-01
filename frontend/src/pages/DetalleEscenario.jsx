@@ -9,9 +9,9 @@ export default function DetalleEscenario() {
   const { id } = useParams()
   const { state } = useLocation()
   const origen = state?.origen
-  const regreso = origen?.pathname === '/escenarios'
-    ? { pathname: origen.pathname, search: typeof origen.search === 'string' ? origen.search : '' }
-    : '/escenarios'
+  const regreso = ['/', '/escenarios'].includes(origen?.pathname)
+    ? { pathname: origen.pathname, search: typeof origen.search === 'string' ? origen.search : '', hash: '#mapa-escenarios' }
+    : '/escenarios#mapa-escenarios'
   const [ficha, setFicha] = useState(null)
   const [historial, setHistorial] = useState(null)
 
@@ -26,7 +26,7 @@ export default function DetalleEscenario() {
     return () => { activa = false }
   }, [id])
 
-  const enlaceRegreso = <Link className="sivec-button sivec-button-secondary" to={regreso}>← Volver a Escenarios</Link>
+  const enlaceRegreso = <Link className="sivec-button sivec-button-secondary" to={regreso}>← Volver al mapa</Link>
   if (ficha?.id !== id || ficha.error) {
     return <main className="offer-page"><div className="offer-container space-y-6">
       {enlaceRegreso}
@@ -51,7 +51,7 @@ export default function DetalleEscenario() {
             <div><dt>Última actualización del semáforo</dt><dd>{escenario.fecha_ultima_actualizacion || 'Sin registrar'}</dd></div>
             <div><dt>Disciplinas</dt><dd>{escenario.disciplinas.map(d => d.nombre).join(', ') || 'Sin disciplinas vinculadas'}</dd></div>
           </dl>
-          <Link className="offer-button offer-button-secondary" to={`/agenda?id_escenario=${id}`}>Consultar horarios</Link>
+          <Link className="offer-button offer-button-secondary" to={`/agenda?id_escenario=${id}`} state={{ origen }}>Consultar horarios</Link>
         </section>
         <section className="offer-filter-panel space-y-3">
           <h2>Histórico público del escenario</h2>

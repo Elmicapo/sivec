@@ -51,9 +51,10 @@ export default function RevisionCMJ({ tipo, item, cerrar, finalizar }) {
     const [observacion, setObservacion] = useState('');
     const [error, setError] = useState('');
     const [guardando, setGuardando] = useState(false);
+    const soloLectura = tipo === 'consulta';
     const propuesta = tipo === 'propuesta';
     const oficializacion = tipo === 'oficializacion';
-    const titulo = propuesta ? 'Revisar propuesta de escenario' : oficializacion ? 'Oficializar semáforo' : 'Revisar reporte de veeduría';
+    const titulo = soloLectura ? 'Detalle del reporte ciudadano' : propuesta ? 'Revisar propuesta de escenario' : oficializacion ? 'Oficializar semáforo' : 'Revisar reporte de veeduría';
 
     useEffect(() => {
         const elemento = dialogo.current;
@@ -145,7 +146,7 @@ export default function RevisionCMJ({ tipo, item, cerrar, finalizar }) {
                 </div>
             )}
 
-            {!oficializacion && (
+            {!soloLectura && !oficializacion && (
                 <label className="mt-5 block text-sm font-medium">
                     Observación del CMJ <span className="font-normal text-gray-600">(obligatoria para rechazar)</span>
                     <textarea value={observacion} onChange={event => setObservacion(event.target.value)} disabled={guardando} rows={3}
@@ -156,11 +157,11 @@ export default function RevisionCMJ({ tipo, item, cerrar, finalizar }) {
             {guardando && <p className="mt-4 text-sm" role="status">Guardando decisión…</p>}
 
             <footer className="sivec-dialog-actions mt-6">
-                <button type="button" className="sivec-button sivec-button-secondary" onClick={cerrar} disabled={guardando}>Cancelar</button>
-                {!oficializacion && <button type="button" className="sivec-button sivec-button-danger" onClick={() => decidir('rechazar')} disabled={guardando || (!propuesta && !detalle)}>Rechazar</button>}
-                <button type="button" className="sivec-button sivec-button-primary" onClick={() => decidir('aceptar')} disabled={guardando || (propuesta ? !item.tipo_escenario : !detalle)}>
+                <button type="button" className="sivec-button sivec-button-secondary" onClick={cerrar} disabled={guardando}>{soloLectura ? 'Volver al listado' : 'Cancelar'}</button>
+                {!soloLectura && !oficializacion && <button type="button" className="sivec-button sivec-button-danger" onClick={() => decidir('rechazar')} disabled={guardando || (!propuesta && !detalle)}>Rechazar</button>}
+                {!soloLectura && <button type="button" className="sivec-button sivec-button-primary" onClick={() => decidir('aceptar')} disabled={guardando || (propuesta ? !item.tipo_escenario : !detalle)}>
                     {propuesta ? 'Aprobar propuesta' : oficializacion ? 'Confirmar oficialización' : 'Validar reporte'}
-                </button>
+                </button>}
             </footer>
         </dialog>
     );

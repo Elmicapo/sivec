@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import api from '../services/api'
 import { getDisciplinasActivas } from '../services/deportesService'
-import { useAuth } from '../context/AuthContext'
 
 const VACIO = {
   nombre_completo: '',
@@ -20,8 +19,6 @@ const VACIO = {
 const MAX_DATE = new Date().toISOString().slice(0, 10)
 
 export default function Registro() {
-  const { login } = useAuth()
-  const navigate = useNavigate()
   const location = useLocation()
   const [tipoUsuario, setTipoUsuario] = useState('DEPORTISTA')
   const [form, setForm] = useState(VACIO)
@@ -79,20 +76,23 @@ export default function Registro() {
         id_disciplina: tipoUsuario === 'ENTRENADOR' ? Number(form.id_disciplina) : undefined
       })
       setSuccess(tipoUsuario === 'ENTRENADOR'
-        ? 'Cuenta creada. Tu solicitud de vinculación fue enviada al equipo administrativo.'
-        : 'Tu cuenta fue creada correctamente.')
-      await new Promise((resolve) => window.setTimeout(resolve, 700))
-      const usuario = await login(form.correo_electronico.trim(), form.password)
-      const destinoSolicitado = location.state?.from?.pathname
-      navigate(destinoSolicitado || (usuario.rol === 'ENTRENADOR' ? '/entrenador' : '/deportista'), {
-        replace: true
-      })
+        ? 'Tu cuenta está lista. Ya puedes iniciar sesión. El equipo administrativo revisará tu solicitud de vinculación antes de que puedas gestionar esa disciplina.'
+        : 'Tu cuenta está lista. Inicia sesión con el correo y la contraseña que registraste.')
+      setForm(VACIO)
     } catch (requestError) {
       setError(requestError.response?.data?.message || 'No se pudo completar el registro. Intenta nuevamente.')
     } finally {
       setEnviando(false)
     }
   }
+
+  if (success) return (
+    <div className="auth-form auth-form-register">
+      <h1 id="auth-modal-title">Cuenta creada</h1>
+      <p className="sivec-alert sivec-alert-success" role="status">{success}</p>
+      <Link className="sivec-button sivec-button-primary mt-4" state={location.state} to="/login">Iniciar sesión</Link>
+    </div>
+  )
 
   const passwordType = mostrarPassword ? 'text' : 'password'
 
@@ -128,7 +128,6 @@ export default function Registro() {
 
       <form className="auth-fields" onSubmit={enviar}>
         {error && <p className="auth-message auth-message-error" role="alert">{error}</p>}
-        {success && <p className="auth-message auth-message-success" role="status">{success}</p>}
         <div className="auth-fields-grid">
           <label className="auth-field auth-field-wide">
             <span>Nombre completo</span>
@@ -225,7 +224,7 @@ export default function Registro() {
 
       <p className="auth-switch">
         ¿Ya tienes cuenta?{' '}
-        <Link state={location.state} to="/login">Inicia sesión</Link>
+        <Link state={location.state} to="/login">Iniciar sesión</Link>
       </p>
     </div>
   )

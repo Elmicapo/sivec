@@ -31,9 +31,9 @@ const PANELES = {
     grupos: [
       ['Veeduría ciudadana', [
         ['/cmj', 'Veeduría', 'Revisa reportes, propuestas y casos por oficializar.'],
-        historico, seguimiento, reportar
+        ['/historico-reportes', 'Consultar reportes ciudadanos', 'Busca reportes y abre su detalle.'], seguimiento, reportar
       ]],
-      ['Consulta pública', [agenda, ['/escenarios', 'Escenarios', 'Consulta el listado y las fichas de los escenarios.']]]
+      ['Consulta pública', [agenda, ['/escenarios', 'Escenarios', 'Consulta el mapa y las fichas de los escenarios.']]]
     ]
   },
   ENTRENADOR: {
@@ -68,6 +68,7 @@ export default function MiPanel() {
     <main className="offer-page">
       <div className="offer-container space-y-6">
         <header className="offer-page-heading">
+          <Link className="sivec-button sivec-button-secondary mb-3" to="/">← Volver a Inicio</Link>
           <h1>Mi panel</h1>
           {panel && <p>{panel.titulo}{usuario.nombre && ` · ${usuario.nombre}`}</p>}
         </header>

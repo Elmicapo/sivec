@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import TablaAgenda from '../components/TablaAgenda'
 import { getAgenda } from '../services/entrenadoresService'
 import { useAuth } from '../context/AuthContext'
@@ -14,6 +14,9 @@ const filtros = [
 export default function AgendaPublica() {
   const [params, setParams] = useSearchParams()
   const { usuario } = useAuth()
+  const { state } = useLocation()
+  const idEscenario = params.get('id_escenario')
+  const regresar = /^\d+$/.test(idEscenario || '') ? `/escenarios/${idEscenario}` : '/#home-offer-title'
   const solicitante = params.get('deportista')
   const idDeportista = usuario?.rol === 'ADMINISTRATIVO' && solicitante ? solicitante : null
   const miAgenda = usuario?.rol === 'DEPORTISTA' && solicitante === 'mi-agenda'
@@ -39,7 +42,12 @@ export default function AgendaPublica() {
   return (
     <main className="offer-page">
       <div className="offer-container space-y-6">
-        <header className="offer-page-heading"><h1>Agenda pública</h1></header>
+        <header className="offer-page-heading">
+          <Link className="sivec-button sivec-button-secondary mb-3" to={regresar} state={regresar.startsWith('/escenarios/') ? { origen: state?.origen } : undefined}>
+            ← {regresar.startsWith('/escenarios/') ? 'Volver a la ficha del escenario' : 'Volver a Oferta municipal'}
+          </Link>
+          <h1>Agenda pública</h1>
+        </header>
         {usuario?.rol === 'DEPORTISTA' && <label className="flex items-center gap-2">
           <input type="checkbox" checked={miAgenda} onChange={event => {
             const siguientes = new URLSearchParams(params)

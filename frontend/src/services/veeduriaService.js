@@ -1,6 +1,7 @@
 import api from './api'
 
 export const getEscenarios = () => api.get('/escenarios')
+export const getMapaEscenarios = () => api.get('/escenarios/mapa')
 export const crearReporte = (datos) => api.post('/escenarios/reportes', datos)
 export const crearSolicitudEscenario = (datos) => api.post('/escenarios/solicitudes', datos)
 export const consultarSeguimiento = (codigo) => api.get(`/escenarios/reportes/seguimiento/${codigo}`)

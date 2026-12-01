@@ -180,7 +180,7 @@ export default function PanelCMJ() {
     );
 }
 
-export function HistoricoVeedurias({ consultar = getHistorico, rutaExportacion, filtros, controles } = {}) {
+export function HistoricoVeedurias({ consultar = getHistorico, rutaExportacion, filtros, controles, abrir } = {}) {
     return (
         <SeccionCMJ titulo="Histórico de veedurías" consultar={consultar} rutaExportacion={rutaExportacion} filtros={filtros} controles={controles} vacio="Todavía no hay reportes en el histórico.">
             {filas => (
@@ -188,7 +188,7 @@ export function HistoricoVeedurias({ consultar = getHistorico, rutaExportacion, 
                     <table className="sivec-table">
                         <thead className="bg-gray-50 border-b border-gray-200 text-xs text-gray-500 uppercase tracking-wider">
                             <tr>
-                                {['Escenario', 'Reportante', 'Estado propuesto', 'Estado', 'Validó', 'Fecha del reporte', 'Observación'].map(columna => (
+                                {['Escenario', 'Reportante', 'Estado propuesto', 'Estado', 'Validó', 'Fecha del reporte', 'Observación', ...(abrir ? ['Acciones'] : [])].map(columna => (
                                     <th key={columna} scope="col" className="px-5 py-3 font-medium whitespace-nowrap">{columna}</th>
                                 ))}
                             </tr>
@@ -203,6 +203,8 @@ export function HistoricoVeedurias({ consultar = getHistorico, rutaExportacion, 
                                     <td className="px-5 py-4">{reporte.validado_por || '—'}</td>
                                     <td className="px-5 py-4 whitespace-nowrap">{reporte.fecha_reporte}</td>
                                     <td className="px-5 py-4">{reporte.observacion_cmj || '—'}</td>
+                                    {abrir && <td><button className="sivec-button sivec-button-secondary" type="button"
+                                        onClick={() => abrir(reporte)}>Ver detalle</button></td>}
                                 </tr>
                             ))}
                         </tbody>

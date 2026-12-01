@@ -33,7 +33,7 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/api(?:\/|$)/],
         runtimeCaching: [{
           urlPattern: ({ url, sameOrigin }) => sameOrigin
-            && /^\/api\/(?:escenarios|disciplinas(?:\/(?:activas|cronograma))?)\/?$/.test(url.pathname),
+            && /^\/api\/(?:escenarios(?:\/mapa)?|disciplinas(?:\/(?:activas|cronograma))?)\/?$/.test(url.pathname),
           method: 'GET',
           handler: 'NetworkFirst',
           options: {

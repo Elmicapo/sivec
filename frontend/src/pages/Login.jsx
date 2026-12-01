@@ -19,7 +19,9 @@ export default function Login() {
     try {
       await login(correo.trim(), password)
       const destinoSolicitado = location.state?.from?.pathname
-      navigate(destinoSolicitado || '/mi-panel', { replace: true })
+      navigate(typeof destinoSolicitado === 'string' && destinoSolicitado.startsWith('/') && !destinoSolicitado.startsWith('//')
+        ? { pathname: destinoSolicitado, search: location.state.from.search, hash: location.state.from.hash }
+        : '/mi-panel', { replace: true })
     } catch (requestError) {
       setError(requestError.response?.data?.message || 'Credenciales inválidas o usuario inactivo.')
     } finally {
@@ -59,10 +61,11 @@ export default function Login() {
             
             {/* Campo: Correo Electrónico */}
             <div>
-                <label className="block text-sm font-bold text-gray-900 mb-1.5">
+                <label htmlFor="ingreso-correo" className="block text-sm font-bold text-gray-900 mb-1.5">
                     Correo electrónico
                 </label>
                 <input
+                    id="ingreso-correo"
                     autoComplete="email"
                     autoFocus
                     type="email"
@@ -76,11 +79,12 @@ export default function Login() {
 
             {/* Campo: Contraseña (Con el botón de Mostrar integrado) */}
             <div>
-                <label className="block text-sm font-bold text-gray-900 mb-1.5">
+                <label htmlFor="ingreso-password" className="block text-sm font-bold text-gray-900 mb-1.5">
                     Contraseña
                 </label>
                 <div className="relative">
                     <input
+                        id="ingreso-password"
                         autoComplete="current-password"
                         type={mostrarPassword ? 'text' : 'password'}
                         value={password}
@@ -128,7 +132,7 @@ export default function Login() {
         <p className="mt-8 text-center text-sm text-gray-600">
             ¿No tienes cuenta?{' '}
             <Link state={location.state} to="/registro" className="font-bold text-[#173F35] hover:underline transition-all">
-                Regístrate
+                Crear cuenta
             </Link>
         </p>
         

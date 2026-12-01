@@ -1,11 +1,25 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+
+const ACCESOS_PUBLICOS = [
+  ['/escenarios', 'Escenarios'],
+  ['/agenda', 'Cronograma'],
+  ['/disciplinas', 'Disciplinas'],
+  ['/reportar', 'Reporte ciudadano'],
+  ['/seguimiento', 'Seguimiento'],
+  ['/#home-offer-title', 'Oferta municipal']
+]
 
 export default function Navbar() {
   const { usuario, logout } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
+  const [menu, setMenu] = useState(null)
+  const abierto = menu === location.key
+  const accesos = usuario?.rol === 'CMJ'
+    ? [...ACCESOS_PUBLICOS, ['/historico-reportes', 'Consultar reportes ciudadanos']]
+    : ACCESOS_PUBLICOS
 
   useEffect(() => {
     const id = location.hash.slice(1)
@@ -34,6 +48,13 @@ export default function Navbar() {
           </Link>
           <div className="sivec-nav-actions">
             <NavLink end className="site-nav-link" to="/">Inicio</NavLink>
+            <button type="button" className="site-nav-link sivec-nav-overflow" aria-controls="sivec-nav-modulos"
+              aria-expanded={abierto} onClick={() => setMenu(abierto ? null : location.key)}>Menú</button>
+            <div id="sivec-nav-modulos" className={`sivec-nav-modulos${abierto ? ' is-open' : ''}`}>
+              {accesos.map(([ruta, nombre]) => <Link key={ruta} to={ruta} className="site-nav-link"
+                onClick={() => setMenu(null)}
+                aria-current={ruta === location.pathname + location.hash ? 'page' : undefined}>{nombre}</Link>)}
+            </div>
             {usuario ? <>
               <NavLink className="site-nav-link" to="/mi-panel">Mi panel</NavLink>
               <details className="sivec-profile" key={location.key} onKeyDown={event => {

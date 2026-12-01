@@ -47,6 +47,23 @@ const detalleEscenario = async (req, res) => {
     }
 };
 
+const obtenerMapaEscenarios = async (_req, res) => {
+    try {
+        const [data] = await db.query(
+            `SELECT id_escenario, nombre, ubicacion, tipo, estado_semaforo,
+                    zona, comuna, barrio, corregimiento, localidad_rural,
+                    CASE WHEN latitud BETWEEN -90 AND 90 AND longitud BETWEEN -180 AND 180
+                         AND (latitud <> 0 OR longitud <> 0) THEN latitud END AS latitud,
+                    CASE WHEN latitud BETWEEN -90 AND 90 AND longitud BETWEEN -180 AND 180
+                         AND (latitud <> 0 OR longitud <> 0) THEN longitud END AS longitud
+               FROM escenario
+              WHERE activo = TRUE ORDER BY nombre, id_escenario`);
+        return res.json({ success: true, data });
+    } catch (error) {
+        return responderErrorInterno(res, 'escenarios.mapa', 'No se pudo cargar el mapa de escenarios.')(error);
+    }
+};
+
 const administrarEscenarios = async (_req, res) => {
     try {
         const [data] = await db.query(
@@ -109,5 +126,5 @@ const darDeBajaEscenario = async (req, res) => {
 };
 
 module.exports = {
-    obtenerEscenarios, crearEscenariosController, detalleEscenario, administrarEscenarios, guardarEscenario, darDeBajaEscenario
+    obtenerEscenarios, crearEscenariosController, detalleEscenario, obtenerMapaEscenarios, administrarEscenarios, guardarEscenario, darDeBajaEscenario
 };
