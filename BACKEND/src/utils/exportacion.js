@@ -40,19 +40,24 @@ function enviarCsv(res, modulo, columnas, filas) {
 function responderVeeduria(req, res, filas, bandeja) {
     const q = leerBusqueda(req, res);
     if (q === null) return;
+    const zona = req.query?.zona ?? '';
+    if (!['', 'URBANA', 'RURAL', 'SIN_ZONA'].includes(zona)) {
+        return res.status(400).json({ success: false, message: 'La zona seleccionada no es válida.' });
+    }
+    const enZona = zona ? filas.filter(fila => (fila.zona || 'SIN_ZONA') === zona) : filas;
     const propuesta = bandeja === 'propuestas';
     const campos = propuesta
         ? ['nombre_escenario', 'tipo_escenario', 'id_solicitud_escenario']
         : ['escenario', 'id_reporte', 'estado_propuesto', 'estado_reporte'];
     const estados = { pendientes: 'PENDIENTE', oficializacion: 'VALIDADO', propuestas: 'PENDIENTE' };
     const incluyeEstado = estados[bandeja] && normalizar(estados[bandeja]).includes(q);
-    const datos = incluyeEstado ? filas : filtrar(filas, q, campos);
+    const datos = incluyeEstado ? enZona : filtrar(enZona, q, campos);
     if (req.formatoExportacion !== 'csv') return res.json({ success: true, data: datos });
 
-    return enviarCsv(res, `veeduria-${bandeja}`, ['Referencia', 'Escenario', 'Tipo o estado propuesto', 'Estado del trámite', 'Fecha'],
+    return enviarCsv(res, `veeduria-${bandeja}`, ['Referencia', 'Escenario', 'Tipo o estado propuesto', 'Estado del trámite', 'Zona', 'Fecha'],
         datos.map(fila => propuesta
-            ? [fila.id_solicitud_escenario, fila.nombre_escenario, fila.tipo_escenario, estados[bandeja], fila.fecha_solicitud]
-            : [fila.id_reporte, fila.escenario, fila.estado_propuesto, fila.estado_reporte || estados[bandeja], fila.fecha_reporte]));
+            ? [fila.id_solicitud_escenario, fila.nombre_escenario, fila.tipo_escenario, estados[bandeja], fila.zona, fila.fecha_solicitud]
+            : [fila.id_reporte, fila.escenario, fila.estado_propuesto, fila.estado_reporte || estados[bandeja], fila.zona, fila.fecha_reporte]));
 }
 
 module.exports = { marcarExportacionCsv, leerBusqueda, filtrar, enviarCsv, responderVeeduria };

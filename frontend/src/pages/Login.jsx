@@ -2,13 +2,6 @@ import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
-const INICIO = {
-  ADMINISTRATIVO: '/admin',
-  ENTRENADOR: '/entrenador',
-  DEPORTISTA: '/deportista',
-  CMJ: '/cmj'
-}
-
 export default function Login() {
   const { login } = useAuth()
   const navigate = useNavigate()
@@ -24,9 +17,9 @@ export default function Login() {
     setError('')
     setEnviando(true)
     try {
-      const usuario = await login(correo.trim(), password)
+      await login(correo.trim(), password)
       const destinoSolicitado = location.state?.from?.pathname
-      navigate(destinoSolicitado || INICIO[usuario.rol] || '/', { replace: true })
+      navigate(destinoSolicitado || '/mi-panel', { replace: true })
     } catch (requestError) {
       setError(requestError.response?.data?.message || 'Credenciales inválidas o usuario inactivo.')
     } finally {

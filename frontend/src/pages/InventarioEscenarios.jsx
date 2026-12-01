@@ -18,10 +18,60 @@ function coordenadasValidas({ latitud, longitud }) {
   return Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && (lat !== 0 || lng !== 0)
 }
 
-export default function InventarioEscenarios() {
+function territorioDe(escenario) {
+  if (escenario.zona === 'URBANA') return ['URBANA', escenario.comuna]
+  if (escenario.zona === 'RURAL') return ['RURAL', escenario.corregimiento]
+  return ['SIN_ZONA', null]
+}
+
+const ZONAS = { URBANA: 'Zona urbana', RURAL: 'Zona rural', SIN_ZONA: 'Sin zona registrada' }
+
+function ListaEscenarios({ visibles, mapaDisponible, seleccion, setSeleccion }) {
+  const grupos = Object.entries(ZONAS).map(([id, titulo]) => ({
+    id, titulo, filas: visibles.filter(escenario => territorioDe(escenario)[0] === id)
+  }))
+  return <>
+    {!visibles.length && <p className="offer-state">No hay escenarios para estos filtros.</p>}
+    <div className="sivec-map-list">
+      {grupos.filter(grupo => grupo.filas.length).map(grupo => (
+        <section key={grupo.id} className="sivec-map-zone">
+          <h3>{grupo.titulo} <span>{grupo.filas.length}</span></h3>
+          <ul>{grupo.filas.map(escenario => (
+            <li key={escenario.id_escenario} className={seleccion === escenario.id_escenario ? 'sivec-map-item-selected' : ''}>
+              <Link className="offer-text-link" to={`/escenarios/${escenario.id_escenario}`}>{escenario.nombre}</Link>
+              <p className="text-sm">{[escenario.tipo, escenario.ubicacion].filter(Boolean).join(' · ')}</p>
+              <div className="flex flex-wrap items-center gap-2">
+                <Semaforo estado={escenario.estado_semaforo} />
+                {mapaDisponible && coordenadasValidas(escenario) ? <button type="button" className="offer-table-action"
+                  aria-label={`Ubicar ${escenario.nombre} en el mapa`} aria-pressed={seleccion === escenario.id_escenario}
+                  onClick={() => {
+                    setSeleccion(escenario.id_escenario)
+                    document.getElementById('titulo-mapa')?.scrollIntoView({ block: 'nearest' })
+                  }}>Ubicar en el mapa</button>
+                  : <span className="text-xs">Sin ubicación en el mapa</span>}
+              </div>
+            </li>
+          ))}</ul>
+        </section>
+      ))}
+    </div>
+  </>
+}
+
+export function MapaPublico() {
   const [consulta, setConsulta] = useState(null)
   const [reintento, setReintento] = useState(0)
   const [color, setColor] = useState('')
+  const [zona, setZona] = useState('')
+  const [territorio, setTerritorio] = useState('')
+  const [listaAbierta, setListaAbierta] = useState(false)
+  const [escritorio, setEscritorio] = useState(() => window.matchMedia('(min-width: 900px)').matches)
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 900px)')
+    const actualizar = event => setEscritorio(event.matches)
+    media.addEventListener('change', actualizar)
+    return () => media.removeEventListener('change', actualizar)
+  }, [])
   const [seleccion, setSeleccion] = useState(null)
 
   useEffect(() => {
@@ -35,18 +85,23 @@ export default function InventarioEscenarios() {
     return () => { activa = false }
   }, [reintento])
 
-  const visibles = useMemo(() => (consulta?.filas || []).filter(escenario => !color || escenario.estado_semaforo === color), [consulta, color])
+  const enZona = useMemo(() => (consulta?.filas || []).filter(escenario => !zona || territorioDe(escenario)[0] === zona), [consulta, zona])
+  const divisiones = zona && zona !== 'SIN_ZONA' ? [...new Set(enZona.map(escenario => territorioDe(escenario)[1]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es')) : []
+  const enTerritorio = useMemo(() => enZona.filter(escenario => !territorio || territorioDe(escenario)[1] === territorio), [enZona, territorio])
+  const visibles = useMemo(() => enTerritorio.filter(escenario => !color || escenario.estado_semaforo === color), [enTerritorio, color])
   const mapaDisponible = consulta?.filas && !consulta.mapaNoDisponible
   const puntos = useMemo(() => mapaDisponible ? visibles.filter(coordenadasValidas) : [], [mapaDisponible, visibles])
   const seleccionado = puntos.find(escenario => escenario.id_escenario === seleccion)
-  const total = consulta?.filas?.length || 0
+  const total = enTerritorio.length
 
   return (
-    <main className="offer-page">
-      <div className="offer-container space-y-6">
-        <header className="offer-page-heading" id="mapa-escenarios">
-          <h1>Escenarios de Apartadó</h1>
-          <p>Ubica los escenarios deportivos y culturales y consulta su estado oficial.</p>
+    <section className="offer-container sivec-map-module space-y-4" id="mapa-escenarios" aria-labelledby="titulo-mapa-publico">
+        <header className="offer-page-heading sivec-map-header">
+          <div>
+            <h1 id="titulo-mapa-publico">Escenarios de Apartadó</h1>
+            <p>Consulta el estado oficial y la ubicación de los escenarios.</p>
+          </div>
+          <Link className="sivec-button sivec-button-primary" to="/reportar">Reportar un escenario</Link>
         </header>
         {!consulta && <p className="offer-state" role="status">Cargando escenarios…</p>}
         {consulta?.error && <div className="offer-state offer-state-error">
@@ -54,13 +109,29 @@ export default function InventarioEscenarios() {
           <button type="button" className="sivec-button sivec-button-secondary mt-3" onClick={() => { setConsulta(null); setReintento(valor => valor + 1) }}>Reintentar</button>
         </div>}
         {consulta?.filas && <>
+          <div className="sivec-map-territorio">
+            <label className="offer-field">Zona
+              <select className="sivec-input" aria-label="Zona" value={zona} onChange={event => {
+                setZona(event.target.value); setTerritorio(''); setSeleccion(null)
+              }}>
+                <option value="">Todo Apartadó</option>
+                {Object.entries(ZONAS).map(([id, etiqueta]) => <option key={id} value={id}>{etiqueta}</option>)}
+              </select>
+            </label>
+            {divisiones.length > 0 && <label className="offer-field">{zona === 'URBANA' ? 'Comuna' : 'Corregimiento'}
+              <select className="sivec-input" aria-label={zona === 'URBANA' ? 'Comuna' : 'Corregimiento'} value={territorio} onChange={event => { setTerritorio(event.target.value); setSeleccion(null) }}>
+                <option value="">Todos</option>
+                {divisiones.map(nombre => <option key={nombre}>{nombre}</option>)}
+              </select>
+            </label>}
+          </div>
           <div className="sivec-map-filters" role="group" aria-label="Filtrar por estado del escenario">
             {FILTROS.map(([estado, etiqueta]) => (
               <button key={estado || 'todos'} type="button" aria-pressed={color === estado}
                 className={`sivec-button sivec-button-${color === estado ? 'primary' : 'secondary'}`}
                 onClick={() => { setColor(estado); setSeleccion(null) }}>
                 {etiqueta}
-                <span className="sivec-map-count">{estado ? consulta.filas.filter(fila => fila.estado_semaforo === estado).length : total}</span>
+                <span className="sivec-map-count">{estado ? enTerritorio.filter(fila => fila.estado_semaforo === estado).length : total}</span>
               </button>
             ))}
           </div>
@@ -86,30 +157,18 @@ export default function InventarioEscenarios() {
                 <Link className="offer-text-link" to={`/escenarios/${seleccionado.id_escenario}`}>Ver ficha e histórico</Link>
               </div>}
             </section>
-            <section className="sivec-card sivec-map-inventory" aria-labelledby="titulo-listado-mapa">
-              <h2 id="titulo-listado-mapa" className="text-lg font-bold">Listado de escenarios</h2>
-              {!visibles.length && <p className="offer-state">No hay escenarios para este filtro.</p>}
-              <ul className="sivec-map-list">
-                {visibles.map(escenario => (
-                  <li key={escenario.id_escenario} className={seleccion === escenario.id_escenario ? 'sivec-map-item-selected' : ''}>
-                    <Link className="offer-text-link" to={`/escenarios/${escenario.id_escenario}`}>{escenario.nombre}</Link>
-                    <p className="text-sm">{[escenario.tipo, escenario.ubicacion].filter(Boolean).join(' · ')}</p>
-                    <div className="flex flex-wrap items-center gap-2"><Semaforo estado={escenario.estado_semaforo} />
-                      {mapaDisponible && coordenadasValidas(escenario) ? <button type="button" className="offer-table-action"
-                        aria-label={`Ubicar ${escenario.nombre} en el mapa`} aria-pressed={seleccion === escenario.id_escenario}
-                        onClick={() => {
-                          setSeleccion(escenario.id_escenario)
-                          document.getElementById('titulo-mapa')?.scrollIntoView({ block: 'nearest' })
-                        }}>Ubicar en el mapa</button>
-                        : !consulta.mapaNoDisponible && <span className="text-xs">Ubicación en mapa pendiente</span>}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </section>
+            <details className="sivec-card sivec-map-inventory" open={escritorio || listaAbierta} onToggle={event => {
+              if (!escritorio) setListaAbierta(event.currentTarget.open)
+            }}>
+              <summary className="text-lg font-bold" tabIndex={escritorio ? -1 : 0} onClick={event => { if (escritorio) event.preventDefault() }}>Listado de escenarios <span>({visibles.length})</span></summary>
+              <ListaEscenarios visibles={visibles} mapaDisponible={mapaDisponible} seleccion={seleccion} setSeleccion={setSeleccion} />
+            </details>
           </div>
         </>}
-      </div>
-    </main>
+    </section>
   )
+}
+
+export default function InventarioEscenarios() {
+  return <main className="offer-page"><MapaPublico /></main>
 }

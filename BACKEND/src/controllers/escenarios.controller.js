@@ -51,6 +51,7 @@ const obtenerMapaEscenarios = async (_req, res) => {
     try {
         const [data] = await db.query(
             `SELECT id_escenario, nombre, ubicacion, tipo, estado_semaforo,
+                    zona, comuna, barrio, corregimiento, localidad_rural,
                     CASE WHEN latitud BETWEEN -90 AND 90 AND longitud BETWEEN -180 AND 180
                          AND (latitud <> 0 OR longitud <> 0) THEN latitud END AS latitud,
                     CASE WHEN latitud BETWEEN -90 AND 90 AND longitud BETWEEN -180 AND 180

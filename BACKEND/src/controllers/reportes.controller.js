@@ -72,7 +72,13 @@ const crearReportesController = ({ database = db } = {}) => {
     const historicoVeedurias = async (req, res) => {
         try {
             await vistas.historico_veedurias();
-            const [data] = await database.query('SELECT * FROM v_historico_veedurias');
+            const [data] = await database.query(
+                `SELECT h.id_escenario, h.escenario, h.id_reporte, h.fecha_reporte,
+                        h.reportante, h.estado_propuesto, h.estado_reporte,
+                        h.validado_por, h.fecha_validacion, h.observacion_cmj, e.zona
+                   FROM v_historico_veedurias h
+                   JOIN escenario e ON e.id_escenario = h.id_escenario`);
+
             return responderVeeduria(req, res, data, 'historico');
         } catch (error) {
             if (responderErrorEsquema(res, error, 'historico_veedurias')) return;

@@ -1,3 +1,4 @@
+import MiPanel from './pages/MiPanel';
 import AdminEscenarios from './pages/AdminEscenarios';
 import { useSyncExternalStore } from 'react';
 import { Routes, Route, useLocation, Navigate, Link } from 'react-router-dom';
@@ -81,6 +82,7 @@ function App() {
       <Routes location={backgroundLocation}>
         {/* Vistas Públicas */}
         <Route path="/" element={<Escenarios />} />
+        <Route path="/mi-panel" element={<RutaProtegida><MiPanel /></RutaProtegida>} />
         <Route path="/agenda" element={<AgendaPublica />} />
         <Route path="/escenarios" element={<InventarioEscenarios />} />
         <Route path="/escenarios/:id" element={<DetalleEscenario />} />

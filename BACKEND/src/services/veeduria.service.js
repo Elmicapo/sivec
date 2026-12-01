@@ -496,7 +496,7 @@ Consulta: ${correo.web}/seguimiento`,
         async obtenerPendientes() {
             await assertMigrationsApplied(pool);
             const [rows] = await pool.query(
-                `SELECT r.id_reporte, r.id_escenario, e.nombre AS escenario,
+                `SELECT r.id_reporte, r.id_escenario, e.nombre AS escenario, e.zona,
                         r.estado_propuesto, r.descripcion, r.fecha_reporte, r.estado_reporte
                    FROM reporte_veeduria r
                    JOIN escenario e ON e.id_escenario = r.id_escenario
@@ -509,7 +509,7 @@ Consulta: ${correo.web}/seguimiento`,
         async obtenerPendientesOficializacion() {
             await assertMigrationsApplied(pool);
             const [rows] = await pool.query(
-                `SELECT r.id_reporte, r.id_escenario, e.nombre AS escenario,
+                `SELECT r.id_reporte, r.id_escenario, e.nombre AS escenario, e.zona,
                         e.estado_semaforo AS estado_actual, r.estado_propuesto, r.fecha_reporte
                    FROM reporte_veeduria r
                    JOIN escenario e ON e.id_escenario = r.id_escenario

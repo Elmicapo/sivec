@@ -37,3 +37,17 @@ test('exportación vacía y filtros inválidos devuelven errores explícitos', (
     assert.equal(vacia.codigo, 404);
     assert.equal(invalida.codigo, 400);
 });
+
+test('el filtro territorial coincide en lista y CSV, incluso sin coordenadas', () => {
+    const registros = filas.map((fila, indice) => ({ ...fila, zona: indice === 0 ? 'RURAL' : 'URBANA' }));
+    const lista = respuesta();
+    const csv = respuesta();
+    const invalida = respuesta();
+    responderVeeduria({ query: { zona: 'RURAL' } }, lista, registros, 'pendientes');
+    responderVeeduria({ query: { zona: 'RURAL' }, formatoExportacion: 'csv' }, csv, registros, 'pendientes');
+    responderVeeduria({ query: { zona: ['RURAL'] } }, invalida, registros, 'pendientes');
+    assert.deepEqual(lista.cuerpo.data.map(fila => fila.id_reporte), [1]);
+    assert.match(csv.cuerpo, /RURAL/);
+    assert.doesNotMatch(csv.cuerpo, /Cancha sur/);
+    assert.equal(invalida.codigo, 400);
+});

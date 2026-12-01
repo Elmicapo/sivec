@@ -1,3 +1,4 @@
+import { MapaPublico } from './InventarioEscenarios'
 import { useCallback, useEffect, useState } from 'react'
 import useActualizarLista from '../hooks/useActualizarLista'
 import { Link } from 'react-router-dom'
@@ -274,15 +275,16 @@ export default function Escenarios() {
 
   return (
     <main className="home-page">
+      <MapaPublico />
       <section className="home-hero">
         <div className="home-hero-grid" aria-hidden="true" />
         <div className="home-hero-inner">
           <div className="home-hero-copy">
             <span className="home-eyebrow"><span /> Oferta deportiva y cultural municipal</span>
-            <h1>
+            <h2 className="home-hero-title">
               El deporte y la cultura
               <span> nos unen.</span>
-            </h1>
+            </h2>
             <p className="home-hero-description">
               Descubre la oferta deportiva y cultural del municipio, conoce nuestros
               escenarios y participa en la construcción de espacios seguros y adecuados para todos.
@@ -359,8 +361,6 @@ export default function Escenarios() {
             </strong>
           </div>
         </div>
-
-        <Link className="home-inline-action" to="/escenarios#mapa-escenarios">Ver mapa de escenarios</Link>
 
         {estadoEscenarios === 'loading' && <EstadoCarga etiqueta="escenarios" />}
         {estadoEscenarios === 'error' && (
