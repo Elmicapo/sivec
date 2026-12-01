@@ -11,7 +11,6 @@ import Disciplinas from './pages/Disciplinas';
 import Reportar from './pages/Reportar';
 import PruebaLatencia from './pages/PruebaLatencia';
 import AdminDisciplinas from './pages/AdminDisciplinas';
-import AdminEscenarios from './pages/AdminEscenarios';
 import InformeGeneral from './pages/InformeGeneral';
 import SolicitudesEntrenadores from './pages/SolicitudesEntrenadores';
 import MiHistorial from './pages/MiHistorial';
@@ -103,7 +102,7 @@ function App() {
         {/* Vistas Protegidas */}
         <Route path="/admin/prueba-latencia" element={<RutaProtegida roles={['ADMINISTRATIVO']}><PruebaLatencia /></RutaProtegida>} />
         <Route path="/admin" element={<RutaProtegida roles={['ADMINISTRATIVO']}><AdminDisciplinas /></RutaProtegida>} />
-        <Route path="/admin/escenarios" element={<RutaProtegida roles={['ADMINISTRATIVO']}><AdminEscenarios /></RutaProtegida>} />
+        <Route path="/admin/escenarios" element={<RutaProtegida roles={['ADMINISTRATIVO']}><Navigate to="/admin" replace /></RutaProtegida>} />
         <Route path="/admin/informes" element={<RutaProtegida roles={['ADMINISTRATIVO']}><InformeGeneral /></RutaProtegida>} />
         <Route path="/admin/solicitudes-entrenadores" element={<RutaProtegida roles={['ADMINISTRATIVO']}><SolicitudesEntrenadores /></RutaProtegida>} />
         
