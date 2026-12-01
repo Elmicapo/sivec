@@ -64,10 +64,13 @@ export default function Navbar() {
   }
 
   const enlacesRol = usuario ? ENLACES_ROL[usuario.rol] || [] : []
-  const rutaActiva = ENLACES_PUBLICOS.some(([ruta]) => ruta === ubicacionActual)
-    ? ubicacionActual
-    : location.pathname
-  const enlaces = [['/', 'Inicio'], ...ENLACES_PUBLICOS, ...enlacesRol]
+  const rutaActiva = location.pathname === '/admin/escenarios'
+    ? '/admin'
+    : ENLACES_PUBLICOS.some(([ruta]) => ruta === ubicacionActual) ? ubicacionActual : location.pathname
+  const grupos = [
+    { nombre: 'Consultas públicas', enlaces: [['/', 'Inicio'], ...ENLACES_PUBLICOS] },
+    ...(enlacesRol.length ? [{ nombre: 'Herramientas de mi perfil', enlaces: enlacesRol }] : [])
+  ]
 
   return (
     <header className="site-header">
@@ -86,15 +89,16 @@ export default function Navbar() {
             id="site-navigation"
           >
             <div className="site-nav-links">
-              {enlaces.map(([ruta, texto]) => (
-                <Link
-                  key={ruta}
-                  to={ruta}
-                  aria-current={rutaActiva === ruta ? (ruta.includes('#') ? 'location' : 'page') : undefined}
-                  className={`site-nav-link${rutaActiva === ruta ? ' site-nav-link-active' : ''}`}
-                >
-                  {texto}
-                </Link>
+              {grupos.map(({ nombre, enlaces }) => (
+                <div key={nombre} className="site-nav-group" role="group" aria-label={nombre}>
+                  {enlaces.map(([ruta, texto]) => (
+                    <Link key={ruta} to={ruta}
+                      aria-current={rutaActiva === ruta ? 'page' : undefined}
+                      className={`site-nav-link${rutaActiva === ruta ? ' site-nav-link-active' : ''}`}>
+                      {texto}
+                    </Link>
+                  ))}
+                </div>
               ))}
             </div>
 

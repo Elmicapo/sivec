@@ -1,3 +1,4 @@
+const { responderVeeduria } = require('../utils/exportacion');
 const db = require('../config/db');
 const { correoValido, configuracionCorreo } = require('../services/correo.service');
 const { createVeeduriaService, VeeduriaError } = require('../services/veeduria.service');
@@ -148,7 +149,7 @@ const crearSolicitudEscenario = async (req, res) => {
 const obtenerSolicitudesEscenarioPendientes = async (req, res) => {
     try {
         const data = await service.obtenerSolicitudesEscenarioPendientes();
-        return res.json({ success: true, data });
+        return responderVeeduria(req, res, data, 'propuestas');
     } catch (error) {
         return responderError(res, error, 'consultar propuestas de escenario');
     }
@@ -179,7 +180,7 @@ const resolverSolicitudEscenario = async (req, res) => {
 const obtenerReportesPendientes = async (req, res) => {
     try {
         const data = await service.obtenerPendientes();
-        return res.json({ success: true, data });
+        return responderVeeduria(req, res, data, 'pendientes');
     } catch (error) {
         return responderError(res, error, 'consultar pendientes');
     }
@@ -188,7 +189,7 @@ const obtenerReportesPendientes = async (req, res) => {
 const obtenerReportesPendientesOficializacion = async (req, res) => {
     try {
         const data = await service.obtenerPendientesOficializacion();
-        return res.json({ success: true, data });
+        return responderVeeduria(req, res, data, 'oficializacion');
     } catch (error) {
         return responderError(res, error, 'consultar pendientes de oficialización');
     }

@@ -1,16 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import useActualizarLista from '../hooks/useActualizarLista'
 import RevisionCMJ from '../components/RevisionCMJ';
-import {
-    getHistorico,
-    getPendientes,
-    getPendientesOficializacion,
-    getSolicitudesEscenarioPendientes
-} from '../services/veeduriaService';
+import { getHistorico } from '../services/veeduriaService';
 
 import Semaforo from '../components/Semaforo';
+import BotonExportar from '../components/BotonExportar';
+import api from '../services/api';
 
-function SeccionCMJ({ titulo, consultar, vacio, children }) {
+function SeccionCMJ({ titulo, consultar, vacio, rutaExportacion, filtros, children }) {
     const [actualizacion, setActualizacion] = useState(0);
     const [consulta, setConsulta] = useState({ cargando: true });
 
@@ -40,9 +37,13 @@ function SeccionCMJ({ titulo, consultar, vacio, children }) {
         <section className="sivec-card sivec-card-flush overflow-hidden" aria-busy={Boolean(consulta.cargando)}>
             <header className="px-5 py-4 border-b border-gray-200 bg-gray-50 flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-base font-bold text-gray-800">{titulo}</h2>
+                <div className="flex flex-wrap items-start gap-2">
                 <button type="button" onClick={actualizar} disabled={consulta.cargando} className="offer-button offer-button-secondary" aria-label={`Actualizar: ${titulo}`}>
                     Actualizar
                 </button>
+                {rutaExportacion && <BotonExportar key={JSON.stringify(filtros)} ruta={rutaExportacion} filtros={filtros}
+                    disabled={!consulta.filas?.length || consulta.cargando} />}
+                </div>
             </header>
             {consulta.cargando && <p className="offer-state m-4 text-sm" role="status">Cargando…</p>}
             {consulta.error && <p className="sivec-alert sivec-alert-error m-5" role="alert">{consulta.error}</p>}
@@ -78,6 +79,23 @@ export default function PanelCMJ() {
     const [revision, setRevision] = useState(null);
     const [actualizacion, setActualizacion] = useState(0);
     const [mensaje, setMensaje] = useState('');
+    const [bandeja, setBandeja] = useState('pendientes');
+    const [busqueda, setBusqueda] = useState('');
+    const [q, setQ] = useState('');
+    const rutas = {
+        pendientes: '/escenarios/reportes/pendientes',
+        oficializacion: '/escenarios/reportes/validados-pendientes-oficializacion',
+        propuestas: '/escenarios/solicitudes/pendientes',
+        historico: '/reportes/historico-veedurias'
+    };
+    const ruta = rutas[bandeja];
+    const consultar = useCallback(() => api.get(ruta, { params: { q } }), [ruta, q]);
+    const opciones = [
+        ['pendientes', 'Reportes pendientes'],
+        ['oficializacion', 'Por oficializar'],
+        ['propuestas', 'Propuestas de escenarios'],
+        ['historico', 'Histórico']
+    ];
 
     const finalizar = texto => {
         setRevision(null);
@@ -95,14 +113,28 @@ export default function PanelCMJ() {
 
                 {mensaje && <p className="sivec-alert sivec-alert-success" role="status">{mensaje}</p>}
 
-                <div key={actualizacion} className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-                    <SeccionCMJ titulo="Reportes pendientes" consultar={getPendientes} vacio="No hay reportes pendientes.">
+                <nav className="sivec-module-nav" aria-label="Bandejas de veeduría">
+                    {opciones.map(([id, titulo]) => <button key={id} type="button" aria-pressed={bandeja === id}
+                        className={`sivec-button sivec-button-${bandeja === id ? 'primary' : 'secondary'}`}
+                        onClick={() => setBandeja(id)}>{titulo}</button>)}
+                </nav>
+                <form className="sivec-card sivec-filter-bar" onSubmit={event => { event.preventDefault(); setQ(busqueda.trim()) }}>
+                    <label className="offer-field">Buscar en la bandeja
+                        <input className="sivec-input" type="search" value={busqueda} maxLength={120}
+                            onChange={event => setBusqueda(event.target.value)} placeholder="Escenario, referencia o estado" />
+                    </label>
+                    <button className="sivec-button sivec-button-primary">Buscar</button>
+                    {q && <button type="button" className="sivec-button sivec-button-secondary" onClick={() => { setBusqueda(''); setQ('') }}>Limpiar</button>}
+                </form>
+                {q && <p className="text-sm" role="status">Filtro aplicado: «{q}»</p>}
+                <div key={`${bandeja}:${q}:${actualizacion}`}>
+                    {bandeja === 'pendientes' && <SeccionCMJ titulo="Reportes pendientes" consultar={consultar} rutaExportacion={ruta + '/exportar'} filtros={{ q }} vacio="No se encontraron reportes pendientes.">
                         {filas => <ListaReportes reportes={filas} abrir={item => setRevision({ tipo: 'reporte', item })} />}
-                    </SeccionCMJ>
-                    <SeccionCMJ titulo="Pendientes de oficialización" consultar={getPendientesOficializacion} vacio="No hay reportes validados pendientes de oficialización.">
+                    </SeccionCMJ>}
+                    {bandeja === 'oficializacion' && <SeccionCMJ titulo="Pendientes de oficialización" consultar={consultar} rutaExportacion={ruta + '/exportar'} filtros={{ q }} vacio="No se encontraron reportes por oficializar.">
                         {filas => <ListaReportes reportes={filas} oficializacion abrir={item => setRevision({ tipo: 'oficializacion', item })} />}
-                    </SeccionCMJ>
-                    <SeccionCMJ titulo="Propuestas de escenarios" consultar={getSolicitudesEscenarioPendientes} vacio="No hay propuestas pendientes.">
+                    </SeccionCMJ>}
+                    {bandeja === 'propuestas' && <SeccionCMJ titulo="Propuestas de escenarios" consultar={consultar} rutaExportacion={ruta + '/exportar'} filtros={{ q }} vacio="No se encontraron propuestas pendientes.">
                         {filas => (
                             <ul className="divide-y divide-gray-100">
                                 {filas.map(propuesta => (
@@ -118,19 +150,18 @@ export default function PanelCMJ() {
                                 ))}
                             </ul>
                         )}
-                    </SeccionCMJ>
+                    </SeccionCMJ>}
+                    {bandeja === 'historico' && <HistoricoVeedurias consultar={consultar} rutaExportacion={ruta + '/exportar'} filtros={{ q }} />}
                 </div>
-
-                <HistoricoVeedurias key={`historico-${actualizacion}`} />
                 {revision && <RevisionCMJ {...revision} cerrar={() => setRevision(null)} finalizar={finalizar} />}
             </div>
         </div>
     );
 }
 
-export function HistoricoVeedurias() {
+export function HistoricoVeedurias({ consultar = getHistorico, rutaExportacion, filtros } = {}) {
     return (
-        <SeccionCMJ titulo="Histórico de veedurías" consultar={getHistorico} vacio="Todavía no hay reportes en el histórico.">
+        <SeccionCMJ titulo="Histórico de veedurías" consultar={consultar} rutaExportacion={rutaExportacion} filtros={filtros} vacio="Todavía no hay reportes en el histórico.">
             {filas => (
                 <div className="sivec-table-container sivec-table-container-flush" role="region" aria-label="Tabla del histórico de veedurías" tabIndex={0}>
                     <table className="sivec-table">

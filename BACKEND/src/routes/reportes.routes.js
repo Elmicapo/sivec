@@ -10,6 +10,11 @@ const {
 
 const { verificarToken, permitirRoles } = require('../middlewares/authMiddleware');
 
+const { marcarExportacionCsv } = require('../utils/exportacion');
+
+router.get('/general/exportar', verificarToken, permitirRoles('ADMINISTRATIVO'), marcarExportacionCsv, informeGeneral);
+router.get('/historico-veedurias/exportar', verificarToken, permitirRoles('CMJ'), marcarExportacionCsv, historicoVeedurias);
+
 // Rutas protegidas para roles Administrativos, Entrenadores y CMJ
 router.get('/general', verificarToken, permitirRoles('ADMINISTRATIVO'), informeGeneral);
 router.get('/entrenadores', verificarToken, permitirRoles('ADMINISTRATIVO'), reporteEntrenadores);

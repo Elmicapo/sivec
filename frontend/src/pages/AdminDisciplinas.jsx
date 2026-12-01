@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { actualizarDisciplina, listarDisciplinasAdministracion, crearDisciplina, darDeBaja, reactivarDisciplina } from '../services/disciplinasService';
 import { getEscenarios } from '../services/veeduriaService';
 import useActualizarLista from '../hooks/useActualizarLista';
@@ -169,6 +170,10 @@ export default function AdminDisciplinas() {
                 <header className="offer-page-heading mb-6">
                     <span className="block mb-2 text-sm font-semibold uppercase tracking-wide text-green-700">Administración de oferta</span>
                     <h1>Administrar disciplinas</h1>
+                    <nav className="sivec-module-nav" aria-label="Administrar oferta">
+                        <Link className="sivec-button sivec-button-primary" aria-current="page" to="/admin">Disciplinas</Link>
+                        <Link className="sivec-button sivec-button-secondary" to="/admin/escenarios">Escenarios</Link>
+                    </nav>
                     <p>Crea disciplinas deportivas o culturales y gestiona su configuración.</p>
                     <button type="button" className="offer-button offer-button-secondary mt-4 w-full sm:w-auto"
                         onClick={actualizarDatos} disabled={ocupado || cargando}>

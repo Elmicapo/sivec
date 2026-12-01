@@ -1,3 +1,4 @@
+import AdminEscenarios from './pages/AdminEscenarios';
 import { useSyncExternalStore } from 'react';
 import { Routes, Route, useLocation, Navigate, Link } from 'react-router-dom';
 import Navbar from './components/Navbar';
@@ -102,7 +103,7 @@ function App() {
         {/* Vistas Protegidas */}
         <Route path="/admin/prueba-latencia" element={<RutaProtegida roles={['ADMINISTRATIVO']}><PruebaLatencia /></RutaProtegida>} />
         <Route path="/admin" element={<RutaProtegida roles={['ADMINISTRATIVO']}><AdminDisciplinas /></RutaProtegida>} />
-        <Route path="/admin/escenarios" element={<RutaProtegida roles={['ADMINISTRATIVO']}><Navigate to="/admin" replace /></RutaProtegida>} />
+        <Route path="/admin/escenarios" element={<RutaProtegida roles={['ADMINISTRATIVO']}><AdminEscenarios /></RutaProtegida>} />
         <Route path="/admin/informes" element={<RutaProtegida roles={['ADMINISTRATIVO']}><InformeGeneral /></RutaProtegida>} />
         <Route path="/admin/solicitudes-entrenadores" element={<RutaProtegida roles={['ADMINISTRATIVO']}><SolicitudesEntrenadores /></RutaProtegida>} />
         

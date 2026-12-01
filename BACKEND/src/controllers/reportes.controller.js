@@ -1,3 +1,4 @@
+const { leerBusqueda, filtrar, enviarCsv, responderVeeduria } = require('../utils/exportacion');
 const db = require('../config/db');
 const { responderErrorInterno } = require('../utils/safeError');
 const { assertSchemaObjectsAvailable, SchemaNotReadyError } = require('../utils/schemaAvailability');
@@ -72,7 +73,7 @@ const crearReportesController = ({ database = db } = {}) => {
         try {
             await vistas.historico_veedurias();
             const [data] = await database.query('SELECT * FROM v_historico_veedurias');
-            res.json({ success: true, data });
+            return responderVeeduria(req, res, data, 'historico');
         } catch (error) {
             if (responderErrorEsquema(res, error, 'historico_veedurias')) return;
             return responderErrorInterno(res, 'reportes.historico_veedurias', 'Error al consultar histórico de veedurías')(error);
@@ -89,7 +90,13 @@ const {
     historicoVeedurias
 } = crearReportesController();
 
-const informeGeneral = async (_req, res) => {
+const informeGeneral = async (req, res) => {
+    const q = leerBusqueda(req, res);
+    if (q === null) return;
+    const seccion = req.query?.seccion ?? 'todas';
+    if (!['todas', 'disciplinas', 'escenarios', 'entrenadores', 'inscritos'].includes(seccion)) {
+        return res.status(400).json({ success: false, message: 'La sección del informe no es válida.' });
+    }
     try {
         const [[disciplinas], [escenarios], [entrenadores], [inscritos]] = await Promise.all([
             db.query(`SELECT d.id_disciplina, d.nombre, d.categoria, d.cupo_maximo,
@@ -103,9 +110,24 @@ const informeGeneral = async (_req, res) => {
             db.query(`SELECT d.id_disciplina, d.nombre AS disciplina, p.id_persona, p.nombre_completo
                         FROM inscripcion i JOIN disciplina d ON d.id_disciplina = i.id_disciplina
                         JOIN persona p ON p.id_persona = i.id_deportista
-                       WHERE i.estado = 'ACTIVA' ORDER BY d.nombre, p.nombre_completo`)
+                       WHERE i.estado = 'ACTIVA' AND d.estado = 'ACTIVA' ORDER BY d.nombre, p.nombre_completo`)
         ]);
-        return res.json({ success: true, data: { disciplinas, escenarios, entrenadores, inscritos } });
+        const grupos = {
+            disciplinas: filtrar(disciplinas, q, ['nombre', 'categoria']),
+            escenarios: filtrar(escenarios, q, ['nombre', 'estado_semaforo']),
+            entrenadores: filtrar(entrenadores, q, ['nombre_completo', 'deportes']),
+            inscritos: filtrar(inscritos, q, ['disciplina', 'nombre_completo'])
+        };
+        const data = seccion === 'todas' ? grupos : { [seccion]: grupos[seccion] };
+        if (req.formatoExportacion !== 'csv') return res.json({ success: true, data });
+
+        const filas = [
+            ...(data.disciplinas || []).map(d => ['Disciplina', d.nombre, d.categoria, d.inscripciones, d.cupo_maximo]),
+            ...(data.escenarios || []).map(e => ['Escenario', e.nombre, e.estado_semaforo, '', '']),
+            ...(data.entrenadores || []).map(e => ['Entrenador', e.nombre_completo, e.deportes, '', '']),
+            ...(data.inscritos || []).map(i => ['Inscripción activa', '', i.disciplina, 1, ''])
+        ];
+        return enviarCsv(res, 'informes', ['Sección', 'Nombre', 'Detalle', 'Inscripciones', 'Cupo'], filas);
     } catch (error) {
         return responderErrorInterno(res, 'reportes.general', 'No se pudo consultar el informe general.')(error);
     }
