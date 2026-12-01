@@ -360,6 +360,8 @@ export default function Escenarios() {
           </div>
         </div>
 
+        <Link className="home-inline-action" to="/escenarios#mapa-escenarios">Ver mapa de escenarios</Link>
+
         {estadoEscenarios === 'loading' && <EstadoCarga etiqueta="escenarios" />}
         {estadoEscenarios === 'error' && (
           <EstadoVacio
