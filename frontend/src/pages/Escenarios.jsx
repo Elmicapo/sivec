@@ -1,4 +1,3 @@
-import { MapaPublico } from './InventarioEscenarios'
 import { useCallback, useEffect, useState } from 'react'
 import useActualizarLista from '../hooks/useActualizarLista'
 import { Link } from 'react-router-dom'
@@ -332,10 +331,7 @@ export default function Escenarios() {
             <h2 id="home-state-title">Escenarios deportivos de nuestro municipio</h2>
             <p>Consulta la información publicada y el estado del semáforo de cada escenario.</p>
           </div>
-          <div className="flex flex-wrap items-center gap-4">
-            <a className="home-text-link" href="#mapa-escenarios">Ver mapa</a>
-            <Link className="home-text-link" to="/reportar">Reportar un estado <Icono nombre="flecha" /></Link>
-          </div>
+          <Link className="home-text-link" to="/reportar">Reportar un estado <Icono nombre="flecha" /></Link>
         </div>
 
         <div className="home-status-summary" aria-live="polite">
@@ -532,8 +528,6 @@ export default function Escenarios() {
           </div>
         </div>
       </section>
-
-      <MapaPublico enInicio />
 
       <footer className="home-footer">
         <Link aria-label="SIVEC, inicio" className="home-footer-brand" to="/">

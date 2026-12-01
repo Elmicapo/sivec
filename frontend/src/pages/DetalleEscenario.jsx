@@ -9,9 +9,9 @@ export default function DetalleEscenario() {
   const { id } = useParams()
   const { state } = useLocation()
   const origen = state?.origen
-  const regreso = ['/', '/escenarios'].includes(origen?.pathname)
-    ? { pathname: origen.pathname, search: typeof origen.search === 'string' ? origen.search : '', hash: '#mapa-escenarios' }
-    : '/escenarios#mapa-escenarios'
+  const regreso = origen?.pathname === '/escenarios'
+    ? { pathname: origen.pathname, search: typeof origen.search === 'string' ? origen.search : '' }
+    : '/escenarios'
   const [ficha, setFicha] = useState(null)
   const [historial, setHistorial] = useState(null)
 
@@ -26,7 +26,7 @@ export default function DetalleEscenario() {
     return () => { activa = false }
   }, [id])
 
-  const enlaceRegreso = <Link className="sivec-button sivec-button-secondary" to={regreso}>← Volver al mapa</Link>
+  const enlaceRegreso = <Link className="sivec-button sivec-button-secondary" to={regreso}>← Volver a Escenarios</Link>
   if (ficha?.id !== id || ficha.error) {
     return <main className="offer-page"><div className="offer-container space-y-6">
       {enlaceRegreso}

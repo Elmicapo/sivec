@@ -33,7 +33,7 @@ const PANELES = {
         ['/cmj', 'Veeduría', 'Revisa reportes, propuestas y casos por oficializar.'],
         historico, seguimiento, reportar
       ]],
-      ['Consulta pública', [agenda, ['/escenarios', 'Escenarios', 'Consulta el mapa y las fichas de los escenarios.']]]
+      ['Consulta pública', [agenda, ['/escenarios', 'Escenarios', 'Consulta el listado y las fichas de los escenarios.']]]
     ]
   },
   ENTRENADOR: {
