@@ -275,16 +275,15 @@ export default function Escenarios() {
 
   return (
     <main className="home-page">
-      <MapaPublico />
       <section className="home-hero">
         <div className="home-hero-grid" aria-hidden="true" />
         <div className="home-hero-inner">
           <div className="home-hero-copy">
             <span className="home-eyebrow"><span /> Oferta deportiva y cultural municipal</span>
-            <h2 className="home-hero-title">
+            <h1 className="home-hero-title">
               El deporte y la cultura
               <span> nos unen.</span>
-            </h2>
+            </h1>
             <p className="home-hero-description">
               Descubre la oferta deportiva y cultural del municipio, conoce nuestros
               escenarios y participa en la construcción de espacios seguros y adecuados para todos.
@@ -333,7 +332,10 @@ export default function Escenarios() {
             <h2 id="home-state-title">Escenarios deportivos de nuestro municipio</h2>
             <p>Consulta la información publicada y el estado del semáforo de cada escenario.</p>
           </div>
-          <Link className="home-text-link" to="/reportar">Reportar un estado <Icono nombre="flecha" /></Link>
+          <div className="flex flex-wrap items-center gap-4">
+            <a className="home-text-link" href="#mapa-escenarios">Ver mapa</a>
+            <Link className="home-text-link" to="/reportar">Reportar un estado <Icono nombre="flecha" /></Link>
+          </div>
         </div>
 
         <div className="home-status-summary" aria-live="polite">
@@ -393,7 +395,7 @@ export default function Escenarios() {
           <div className="home-section-heading">
             <div>
               <span className="home-kicker home-kicker-green">Apartadó · Antioquia</span>
-              <h2 id="home-offer-title">Descubre todo lo que tenemos para ti</h2>
+              <h2 id="home-offer-title">Oferta municipal</h2>
               <p>Encuentra actividades deportivas y culturales para diferentes edades y comunidades.</p>
             </div>
             <Link className="home-text-link" to="/disciplinas">
@@ -530,6 +532,8 @@ export default function Escenarios() {
           </div>
         </div>
       </section>
+
+      <MapaPublico enInicio />
 
       <footer className="home-footer">
         <Link aria-label="SIVEC, inicio" className="home-footer-brand" to="/">

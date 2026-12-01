@@ -49,6 +49,7 @@ export default function InformeGeneral() {
           <button className="sivec-button sivec-button-primary">Aplicar filtros</button>
           {(filtros.q || filtros.seccion !== 'todas') && <button type="button" className="sivec-button sivec-button-secondary"
             onClick={() => { const inicial = { q: '', seccion: 'todas' }; setBorrador(inicial); aplicar(inicial) }}>Limpiar</button>}
+          <BotonExportar key={JSON.stringify(filtros)} ruta="/reportes/general/exportar" filtros={filtros} disabled={!hayResultados} />
         </form>
         {!consulta && <p className="offer-state" role="status">Cargando informe…</p>}
         {consulta?.error && <div className="offer-state offer-state-error">
@@ -60,7 +61,6 @@ export default function InformeGeneral() {
           <>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <p className="text-sm">Filtro aplicado: {SECCIONES[filtros.seccion]}{filtros.q && ` · «${filtros.q}»`}</p>
-              <BotonExportar key={JSON.stringify(filtros)} ruta="/reportes/general/exportar" filtros={filtros} disabled={!hayResultados} />
             </div>
             <dl className="sivec-module-metrics">
               {Object.entries(datos).map(([seccion, filas]) =>

@@ -5489,3 +5489,110 @@ body.auth-modal-open {
     pointer-events: none;
   }
 }
+
+.sivec-module-back {
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-2);
+}
+
+.sivec-panel-offer {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-soft);
+}
+
+.home-page > .sivec-map-module-dark {
+  margin-block: var(--space-8);
+  padding: clamp(1rem, 3vw, 2rem);
+  border-radius: var(--radius-lg);
+  color: #e8f0ec;
+  background: #0b171e;
+}
+
+.sivec-map-module-dark .offer-page-heading h2,
+.sivec-map-module-dark .offer-field {
+  color: #edf5f0;
+}
+
+.sivec-map-module-dark .offer-page-heading h2 {
+  font-size: clamp(1.5rem, 3vw, 2.4rem);
+  font-weight: var(--weight-heavy);
+}
+
+.sivec-map-module-dark .offer-page-heading p,
+.sivec-map-module-dark .sivec-map-list p {
+  color: #baccc3;
+}
+
+.sivec-map-module-dark .sivec-card {
+  border-color: #30433f;
+  color: #e8f0ec;
+  background: #14242b;
+  box-shadow: none;
+}
+
+.sivec-map-module-dark .sivec-map-list a,
+.sivec-map-module-dark .sivec-map-list button {
+  color: #bcebd3;
+}
+
+.sivec-map-module-dark .sivec-map-zone h3,
+.sivec-map-module-dark .sivec-map-selection,
+.sivec-map-module-dark .sivec-map-item-selected {
+  color: #e8f0ec;
+  background: #244239;
+}
+
+.sivec-map-module-dark .sivec-map-selection a {
+  color: #bcebd3;
+}
+
+.sivec-map-module-dark .sivec-map-list li + li {
+  border-color: #30433f;
+}
+
+.sivec-map-stage {
+  position: relative;
+}
+
+.sivec-map-module-dark .sivec-map-stage .sivec-map-legend {
+  position: absolute;
+  z-index: 2;
+  top: var(--space-3);
+  right: var(--space-3);
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid #30433f;
+  border-radius: var(--radius-sm);
+  color: #e8f0ec;
+  background: #14242b;
+  pointer-events: none;
+}
+
+.sivec-map-module-dark .sivec-map-grid {
+  border-color: #30433f;
+  background-color: #0b171e;
+  background-image:
+    linear-gradient(rgb(159 193 175 / 12%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(159 193 175 / 12%) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.sivec-map-module-dark .sivec-map-pin-selected,
+.sivec-map-module-dark .sivec-map-pin:focus-visible {
+  outline-color: #bcebd3;
+}
+
+.sivec-map-module-dark .sivec-map-filters .sivec-button-secondary,
+.sivec-map-module-dark .sivec-map-territorio select,
+.sivec-map-module-dark .offer-state {
+  color: #e8f0ec;
+  border-color: #3c524c;
+  background: #14242b;
+}
+
+.sivec-map-module-dark .sivec-map-filters .sivec-button-secondary:hover:not(:disabled) {
+  background: #244239;
+}

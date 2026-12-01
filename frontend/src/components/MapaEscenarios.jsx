@@ -10,7 +10,7 @@ const ESTADOS = {
 }
 const SIN_ESTADO = { clase: 'neutro', nombre: 'Estado no disponible' }
 
-export default function MapaEscenarios({ puntos, seleccionado, elegir }) {
+export default function MapaEscenarios({ puntos, seleccionado, elegir, mostrarCalles = true }) {
   const nodo = useRef(null)
   const mapa = useRef(null)
   const capa = useRef(null)
@@ -21,16 +21,21 @@ export default function MapaEscenarios({ puntos, seleccionado, elegir }) {
     const instancia = L.map(nodo.current, { scrollWheelZoom: false }).setView(CENTRO_APARTADO, 12)
     mapa.current = instancia
     capa.current = L.layerGroup().addTo(instancia)
+    return () => instancia.remove()
+  }, [])
+
+  useEffect(() => {
+    if (!mostrarCalles) return
     const base = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxNativeZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-    }).addTo(instancia)
+    }).addTo(mapa.current)
     let teselasCargadas = 0
     base.on('loading', () => { teselasCargadas = 0 })
     base.on('tileload', () => { teselasCargadas += 1 })
     base.on('load', () => setBaseNoDisponible(teselasCargadas === 0))
-    return () => instancia.remove()
-  }, [])
+    return () => base.remove()
+  }, [mostrarCalles])
 
   useEffect(() => {
     capa.current.clearLayers()
@@ -70,8 +75,8 @@ export default function MapaEscenarios({ puntos, seleccionado, elegir }) {
 
   return (
     <div>
-      <div ref={nodo} className="sivec-map-canvas" aria-label="Mapa interactivo de escenarios de Apartadó" role="region" />
-      {baseNoDisponible && <p className="sivec-alert sivec-alert-info mt-3" role="status">
+      <div ref={nodo} className={mostrarCalles ? 'sivec-map-canvas' : 'sivec-map-canvas sivec-map-grid'} aria-label="Mapa interactivo de escenarios de Apartadó" role="region" />
+      {mostrarCalles && baseNoDisponible && <p className="sivec-alert sivec-alert-info mt-3" role="status">
         El mapa base no está disponible. Puedes consultar los escenarios en la lista.
       </p>}
     </div>

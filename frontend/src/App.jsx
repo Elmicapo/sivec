@@ -82,7 +82,7 @@ function App() {
       <Routes location={backgroundLocation}>
         {/* Vistas Públicas */}
         <Route path="/" element={<Escenarios />} />
-        <Route path="/mi-panel" element={<RutaProtegida><MiPanel /></RutaProtegida>} />
+        <Route path="/mi-panel" element={<RutaProtegida volverAlPanel={false}><MiPanel /></RutaProtegida>} />
         <Route path="/agenda" element={<AgendaPublica />} />
         <Route path="/escenarios" element={<InventarioEscenarios />} />
         <Route path="/escenarios/:id" element={<DetalleEscenario />} />

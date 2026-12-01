@@ -41,11 +41,12 @@ function SeccionCMJ({ titulo, consultar, vacio, rutaExportacion, filtros, contro
                 <button type="button" onClick={actualizar} disabled={consulta.cargando} className="offer-button offer-button-secondary" aria-label={`Actualizar: ${titulo}`}>
                     Actualizar
                 </button>
-                {rutaExportacion && <BotonExportar key={JSON.stringify(filtros)} ruta={rutaExportacion} filtros={filtros}
-                    disabled={!consulta.filas?.length || consulta.cargando} />}
                 </div>
             </header>
-            {controles && <div className="px-5 py-3">{controles}</div>}
+            {controles && <div className="px-5 py-3">{controles(
+                rutaExportacion && <BotonExportar key={JSON.stringify(filtros)} ruta={rutaExportacion} filtros={filtros}
+                    disabled={!consulta.filas?.length || consulta.cargando} />
+            )}</div>}
             {consulta.cargando && <p className="offer-state m-4 text-sm" role="status">Cargando…</p>}
             {consulta.error && <p className="sivec-alert sivec-alert-error m-5" role="alert">{consulta.error}</p>}
             {consulta.filas && (consulta.filas.length ? children(consulta.filas) : (
@@ -100,7 +101,7 @@ export default function PanelCMJ() {
         ['historico', 'Histórico']
     ];
 
-    const controles = (
+    const controles = exportar => (
         <form className="sivec-filter-bar" onSubmit={event => {
             event.preventDefault();
             setFiltros({ q: busqueda.trim(), zona: zonaBorrador });
@@ -118,6 +119,7 @@ export default function PanelCMJ() {
                 </select>
             </label>
             <button className="sivec-button sivec-button-primary">Buscar</button>
+            {exportar}
             {(q || zona) && <button type="button" className="sivec-button sivec-button-secondary" onClick={() => {
                 setBusqueda(''); setZonaBorrador(''); setFiltros({ q: '', zona: '' });
             }}>Limpiar</button>}

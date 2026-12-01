@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { getEscenarios, getMapaEscenarios } from '../services/veeduriaService'
 import Semaforo from '../components/Semaforo'
 
@@ -26,7 +26,7 @@ function territorioDe(escenario) {
 
 const ZONAS = { URBANA: 'Zona urbana', RURAL: 'Zona rural', SIN_ZONA: 'Sin zona registrada' }
 
-function ListaEscenarios({ visibles, mapaDisponible, seleccion, setSeleccion }) {
+function ListaEscenarios({ visibles, mapaDisponible, seleccion, setSeleccion, origen }) {
   const grupos = Object.entries(ZONAS).map(([id, titulo]) => ({
     id, titulo, filas: visibles.filter(escenario => territorioDe(escenario)[0] === id)
   }))
@@ -38,7 +38,7 @@ function ListaEscenarios({ visibles, mapaDisponible, seleccion, setSeleccion }) 
           <h3>{grupo.titulo} <span>{grupo.filas.length}</span></h3>
           <ul>{grupo.filas.map(escenario => (
             <li key={escenario.id_escenario} className={seleccion === escenario.id_escenario ? 'sivec-map-item-selected' : ''}>
-              <Link className="offer-text-link" to={`/escenarios/${escenario.id_escenario}`}>{escenario.nombre}</Link>
+              <Link className="offer-text-link" to={`/escenarios/${escenario.id_escenario}`} state={{ origen }}>{escenario.nombre}</Link>
               <p className="text-sm">{[escenario.tipo, escenario.ubicacion].filter(Boolean).join(' · ')}</p>
               <div className="flex flex-wrap items-center gap-2">
                 <Semaforo estado={escenario.estado_semaforo} />
@@ -58,12 +58,14 @@ function ListaEscenarios({ visibles, mapaDisponible, seleccion, setSeleccion }) 
   </>
 }
 
-export function MapaPublico() {
+export function MapaPublico({ enInicio = false }) {
+  const [parametros] = useSearchParams()
+  const [mostrarCalles, setMostrarCalles] = useState(false)
   const [consulta, setConsulta] = useState(null)
   const [reintento, setReintento] = useState(0)
-  const [color, setColor] = useState('')
-  const [zona, setZona] = useState('')
-  const [territorio, setTerritorio] = useState('')
+  const [color, setColor] = useState(() => FILTROS.find(([id]) => id === parametros.get('estado'))?.[0] || '')
+  const [zona, setZona] = useState(() => Object.keys(ZONAS).find(id => id === parametros.get('zona')) || '')
+  const [territorio, setTerritorio] = useState(() => parametros.get('territorio') || '')
   const [listaAbierta, setListaAbierta] = useState(false)
   const [escritorio, setEscritorio] = useState(() => window.matchMedia('(min-width: 900px)').matches)
   useEffect(() => {
@@ -93,12 +95,15 @@ export function MapaPublico() {
   const puntos = useMemo(() => mapaDisponible ? visibles.filter(coordenadasValidas) : [], [mapaDisponible, visibles])
   const seleccionado = puntos.find(escenario => escenario.id_escenario === seleccion)
   const total = enTerritorio.length
+  const filtrosRegreso = new URLSearchParams(Object.entries({ estado: color, zona, territorio }).filter(([, valor]) => valor))
+  const origen = { pathname: enInicio ? '/' : '/escenarios', search: filtrosRegreso.toString(), hash: '#mapa-escenarios' }
+  const Encabezado = enInicio ? 'h2' : 'h1'
 
   return (
-    <section className="offer-container sivec-map-module space-y-4" id="mapa-escenarios" aria-labelledby="titulo-mapa-publico">
+    <section className={`offer-container sivec-map-module space-y-4${enInicio ? ' sivec-map-module-dark' : ''}`} id="mapa-escenarios" aria-labelledby="titulo-mapa-publico">
         <header className="offer-page-heading sivec-map-header">
           <div>
-            <h1 id="titulo-mapa-publico">Escenarios de Apartadó</h1>
+            <Encabezado id="titulo-mapa-publico">Escenarios de Apartadó</Encabezado>
             <p>Consulta el estado oficial y la ubicación de los escenarios.</p>
           </div>
           <Link className="sivec-button sivec-button-primary" to="/reportar">Reportar un escenario</Link>
@@ -141,27 +146,31 @@ export function MapaPublico() {
               <h2 id="titulo-mapa" className="text-lg font-bold">Mapa de escenarios</h2>
               {consulta.mapaNoDisponible ? <p className="offer-state">El mapa no está disponible. Consulta el listado de escenarios.</p>
                 : <>
+                    <div className="sivec-map-stage">
                     <ul className="sivec-map-legend" aria-label="Leyenda del semáforo">
                       {FILTROS.slice(1).map(([estado, etiqueta]) => (
                         <li key={estado}><span aria-hidden="true" className={`sivec-map-dot sivec-map-pin-${estado.toLowerCase()}`} />{etiqueta}</li>
                       ))}
                     </ul>
                     <Suspense fallback={<p className="offer-state" role="status">Cargando mapa…</p>}>
-                      <MapaEscenarios puntos={puntos} seleccionado={seleccionado?.id_escenario} elegir={setSeleccion} />
+                      <MapaEscenarios puntos={puntos} seleccionado={seleccionado?.id_escenario} elegir={setSeleccion} mostrarCalles={!enInicio || mostrarCalles} />
                     </Suspense>
+                    </div>
+                    {enInicio && <button className="sivec-button sivec-button-secondary" type="button"
+                      aria-pressed={mostrarCalles} onClick={() => setMostrarCalles(valor => !valor)}>Mostrar calles</button>}
                     {!puntos.length && <p className="text-sm">Esta selección no tiene ubicaciones registradas en el mapa.</p>}
                   </>}
               {seleccionado && <div className="sivec-map-selection" aria-live="polite">
                 <strong>{seleccionado.nombre}</strong>
                 <Semaforo estado={seleccionado.estado_semaforo} />
-                <Link className="offer-text-link" to={`/escenarios/${seleccionado.id_escenario}`}>Ver ficha e histórico</Link>
+                <Link className="offer-text-link" to={`/escenarios/${seleccionado.id_escenario}`} state={{ origen }}>Ver ficha e histórico</Link>
               </div>}
             </section>
             <details className="sivec-card sivec-map-inventory" open={escritorio || listaAbierta} onToggle={event => {
               if (!escritorio) setListaAbierta(event.currentTarget.open)
             }}>
               <summary className="text-lg font-bold" tabIndex={escritorio ? -1 : 0} onClick={event => { if (escritorio) event.preventDefault() }}>Listado de escenarios <span>({visibles.length})</span></summary>
-              <ListaEscenarios visibles={visibles} mapaDisponible={mapaDisponible} seleccion={seleccion} setSeleccion={setSeleccion} />
+              <ListaEscenarios visibles={visibles} mapaDisponible={mapaDisponible} seleccion={seleccion} setSeleccion={setSeleccion} origen={origen} />
             </details>
           </div>
         </>}

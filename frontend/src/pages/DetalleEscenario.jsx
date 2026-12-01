@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import api from '../services/api'
 import { getHistorialEscenario } from '../services/veeduriaService'
 
@@ -7,6 +7,11 @@ import Semaforo from '../components/Semaforo'
 
 export default function DetalleEscenario() {
   const { id } = useParams()
+  const { state } = useLocation()
+  const origen = state?.origen
+  const regreso = ['/', '/escenarios'].includes(origen?.pathname)
+    ? { pathname: origen.pathname, search: typeof origen.search === 'string' ? origen.search : '', hash: '#mapa-escenarios' }
+    : '/escenarios#mapa-escenarios'
   const [ficha, setFicha] = useState(null)
   const [historial, setHistorial] = useState(null)
 
@@ -21,14 +26,22 @@ export default function DetalleEscenario() {
     return () => { activa = false }
   }, [id])
 
-  if (ficha?.id !== id) return <main className="offer-page"><p className="offer-container offer-state" role="status">Cargando escenario…</p></main>
-  if (ficha.error) return <main className="offer-page"><p className="offer-container offer-state offer-state-error" role="alert">{ficha.error}</p></main>
+  const enlaceRegreso = <Link className="sivec-button sivec-button-secondary" to={regreso}>← Volver al mapa</Link>
+  if (ficha?.id !== id || ficha.error) {
+    return <main className="offer-page"><div className="offer-container space-y-6">
+      {enlaceRegreso}
+      {ficha?.id === id
+        ? <p className="offer-state offer-state-error" role="alert">{ficha.error}</p>
+        : <p className="offer-state" role="status">Cargando escenario…</p>}
+    </div></main>
+  }
 
   const escenario = ficha.datos
   const informes = historial?.id === id ? historial : null
   return (
     <main className="offer-page">
       <div className="offer-container space-y-6">
+        {enlaceRegreso}
         <header className="offer-page-heading"><h1>{escenario.nombre}</h1><p>{escenario.ubicacion}</p></header>
         <section className="offer-filter-panel space-y-4" aria-label="Datos del escenario">
           <dl className="offer-card-details">

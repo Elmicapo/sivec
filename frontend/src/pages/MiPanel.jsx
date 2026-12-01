@@ -14,7 +14,8 @@ const PANELES = {
         ['/admin/escenarios', 'Escenarios', 'Busca, registra y actualiza escenarios.'],
         ['/admin', 'Administrar oferta', 'Gestiona disciplinas, cupos y disponibilidad.'],
         ['/cronogramas', 'Cronogramas', 'Organiza los horarios de la oferta.'],
-        ['/disciplinas', 'Disciplinas', 'Consulta el catálogo público.']
+        ['/#home-offer-title', 'Oferta municipal', 'Consulta la oferta deportiva y cultural publicada.'],
+        ['/disciplinas', 'Disciplinas', 'Explora el catálogo completo.']
       ]],
       ['Gestión y seguimiento', [
         ['/admin/informes', 'Informes', 'Filtra y descarga los resultados del programa.'],
@@ -72,7 +73,7 @@ export default function MiPanel() {
         </header>
         {!panel && <p className="offer-state">Tu perfil no tiene herramientas asignadas.</p>}
         {panel?.grupos.map(([titulo, enlaces]) => (
-          <section key={titulo} className="space-y-3">
+          <section key={titulo} className={titulo === 'Oferta municipal' ? 'sivec-panel-offer space-y-3' : 'space-y-3'}>
             <h2 className="sivec-panel-section-title">{titulo}</h2>
             <div className="sivec-panel-grid">
               {enlaces.map(([ruta, etiqueta, detalle]) => (
