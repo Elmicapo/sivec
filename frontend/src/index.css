@@ -5127,3 +5127,106 @@ body.auth-modal-open {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+.sivec-map-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.sivec-map-filters button {
+  gap: var(--space-2);
+}
+
+.sivec-map-count {
+  padding-inline: var(--space-2);
+  border-radius: 1rem;
+  background: rgb(52 116 92 / 14%);
+  font-size: var(--text-sm);
+}
+
+.sivec-map-layout {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.sivec-map-panel,
+.sivec-map-inventory {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.sivec-map-canvas {
+  isolation: isolate;
+  min-height: clamp(260px, 52vh, 510px);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-soft);
+}
+
+.sivec-map-pin {
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #52636c;
+  box-shadow: 0 1px 5px rgb(0 0 0 / 50%);
+}
+
+.sivec-map-pin-verde { background: #216044; }
+.sivec-map-pin-amarillo { background: #ac710e; }
+.sivec-map-pin-rojo { background: #a33334; }
+
+.sivec-map-pin:focus-visible,
+.sivec-map-pin-selected {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.sivec-map-selection,
+.sivec-map-list li {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  overflow-wrap: anywhere;
+}
+
+.sivec-map-selection,
+.sivec-map-item-selected {
+  border-radius: var(--radius-sm);
+  background: var(--color-soft);
+}
+
+.sivec-map-list li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+@media (min-width: 900px) {
+  .sivec-map-layout {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+
+  .sivec-map-list {
+    max-height: 510px;
+    overflow-y: auto;
+  }
+}
+
+.sivec-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+}
+
+.sivec-map-legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.sivec-map-dot {
+  width: .65rem;
+  height: .65rem;
+  border-radius: 50%;
+}

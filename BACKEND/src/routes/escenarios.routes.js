@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { obtenerEscenarios, detalleEscenario, administrarEscenarios, guardarEscenario, darDeBajaEscenario } = require('../controllers/escenarios.controller');
+const { obtenerEscenarios, detalleEscenario, obtenerMapaEscenarios, administrarEscenarios, guardarEscenario, darDeBajaEscenario } = require('../controllers/escenarios.controller');
 
 const {
     crearReporteVeeduria,
@@ -22,6 +22,7 @@ const { verificarToken, permitirRoles } = require('../middlewares/authMiddleware
 const administrativo = permitirRoles('ADMINISTRATIVO');
 
 router.get('/', obtenerEscenarios);
+router.get('/mapa', obtenerMapaEscenarios);
 router.get('/detalle/:id', detalleEscenario);
 router.get('/administracion', verificarToken, administrativo, administrarEscenarios);
 router.post('/administracion', verificarToken, administrativo, guardarEscenario);
