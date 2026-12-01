@@ -13,7 +13,6 @@ const ENLACES_PUBLICOS = [
 const ENLACES_ROL = {
   ADMINISTRATIVO: [
     ['/admin', 'Administrar oferta'],
-    ['/admin/escenarios', 'Administrar escenarios'],
     ['/admin/informes', 'Informes'],
     ['/admin/solicitudes-entrenadores', 'Vinculación de entrenadores'],
     ['/entrenadores', 'Entrenadores'],
