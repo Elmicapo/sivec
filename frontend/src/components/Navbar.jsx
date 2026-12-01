@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { startTransition, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
@@ -15,11 +15,26 @@ export default function Navbar() {
   const { usuario, logout } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
-  const [menu, setMenu] = useState(null)
-  const abierto = menu === location.key
+  const menu = useRef(null)
+  const perfil = useRef(null)
+  const [abierto, setAbierto] = useState(false)
   const accesos = usuario?.rol === 'CMJ'
     ? [...ACCESOS_PUBLICOS, ['/historico-reportes', 'Consultar reportes ciudadanos']]
     : ACCESOS_PUBLICOS
+  const nombre = usuario?.nombre?.trim() || 'Cuenta activa'
+  const iniciales = nombre.split(/\s+/).slice(0, 2).map(palabra => Array.from(palabra)[0]).join('').toLocaleUpperCase('es')
+
+  useEffect(() => {
+    menu.current?.close()
+  }, [location.key])
+
+  useEffect(() => {
+    const cerrarFuera = event => {
+      if (perfil.current?.open && !perfil.current.contains(event.target)) perfil.current.open = false
+    }
+    document.addEventListener('pointerdown', cerrarFuera)
+    return () => document.removeEventListener('pointerdown', cerrarFuera)
+  }, [])
 
   useEffect(() => {
     const id = location.hash.slice(1)
@@ -31,55 +46,72 @@ export default function Navbar() {
   }, [location.pathname, location.hash])
 
   const salir = () => {
-    logout()
-    navigate('/', { replace: true })
+    startTransition(() => {
+      navigate('/', { replace: true })
+      logout()
+    })
   }
 
   return (
     <header className="site-header">
       <nav aria-label="Navegación principal" className="site-nav">
-        <div className="site-nav-inner sivec-nav-compact">
+        <div className="site-nav-inner sivec-nav-bar">
+          <button type="button" className="sivec-menu-trigger" aria-label="Abrir menú" aria-haspopup="dialog"
+            aria-controls="sivec-nav-modulos" aria-expanded={abierto} onClick={() => {
+              if (perfil.current) perfil.current.open = false
+              menu.current.showModal()
+              setAbierto(true)
+            }}>
+            <span aria-hidden="true" />
+            <span aria-hidden="true" />
+            <span aria-hidden="true" />
+          </button>
           <Link aria-label="SIVEC, página de inicio" className="site-brand" to="/">
             <span className="site-brand-symbol"><img src="/branding/SIVEC_isotipo.svg" alt="" /></span>
-            <span className="site-brand-copy">
-              <strong>SIVEC</strong>
-              <small>Sistema de Información, Veeduría y Espacios para el Deporte y la Cultura</small>
-            </span>
+            <span className="site-brand-copy"><strong>SIVEC</strong></span>
           </Link>
-          <div className="sivec-nav-actions">
-            <NavLink end className="site-nav-link" to="/">Inicio</NavLink>
-            <button type="button" className="site-nav-link sivec-nav-overflow" aria-controls="sivec-nav-modulos"
-              aria-expanded={abierto} onClick={() => setMenu(abierto ? null : location.key)}>Menú</button>
-            <div id="sivec-nav-modulos" className={`sivec-nav-modulos${abierto ? ' is-open' : ''}`}>
-              {accesos.map(([ruta, nombre]) => <Link key={ruta} to={ruta} className="site-nav-link"
-                onClick={() => setMenu(null)}
-                aria-current={ruta === location.pathname + location.hash ? 'page' : undefined}>{nombre}</Link>)}
-            </div>
-            {usuario ? <>
-              <NavLink className="site-nav-link" to="/mi-panel">Mi panel</NavLink>
-              <details className="sivec-profile" key={location.key} onKeyDown={event => {
+          <NavLink end className="site-nav-link sivec-nav-home" to="/">Inicio</NavLink>
+          <div className="sivec-nav-account">
+            {usuario ? (
+              <details ref={perfil} className="sivec-profile" key={location.key} onKeyDown={event => {
                 if (event.key === 'Escape') {
                   event.currentTarget.open = false
                   event.currentTarget.querySelector('summary')?.focus()
                 }
               }}>
-                <summary className="site-nav-login" aria-label="Menú de perfil">
-                  <span className="sivec-profile-name">{usuario.nombre || 'Cuenta activa'}</span>
-                  <span className="sivec-profile-label">Perfil</span>
+                <summary className="sivec-avatar" aria-label="Menú de perfil" title={nombre}>
+                  <span aria-hidden="true">{iniciales}</span>
                 </summary>
                 <div className="sivec-profile-menu">
-                  <strong>{usuario.nombre || 'Cuenta activa'}</strong>
+                  <strong>{nombre}</strong>
                   <small>{usuario.rol}</small>
+                  <Link className="sivec-button sivec-button-secondary" to="/mi-panel"
+                    onClick={() => { perfil.current.open = false }}>Mi panel</Link>
                   <button className="sivec-button sivec-button-secondary" type="button" onClick={salir}>Cerrar sesión</button>
                 </div>
               </details>
-            </> : <>
-              <Link className="site-nav-register sivec-nav-register" state={{ backgroundLocation: location }} to="/registro">Crear cuenta</Link>
-              <Link className="site-nav-login" state={{ backgroundLocation: location }} to="/login">Iniciar sesión</Link>
-            </>}
+            ) : <Link className="site-nav-login" state={{ backgroundLocation: location }} to="/login">Iniciar sesión</Link>}
           </div>
         </div>
       </nav>
+
+      <dialog ref={menu} id="sivec-nav-modulos" className="sivec-nav-drawer" aria-labelledby="sivec-nav-titulo"
+        onClose={() => setAbierto(false)}
+        onClick={event => { if (event.target === event.currentTarget) menu.current.close() }}>
+        <div className="sivec-nav-drawer-body">
+          <div className="sivec-nav-drawer-heading">
+            <h2 id="sivec-nav-titulo">Navegación</h2>
+            <button type="button" className="sivec-button sivec-button-secondary"
+              aria-label="Cerrar menú" onClick={() => menu.current.close()} autoFocus>×</button>
+          </div>
+          <nav aria-label="Módulos de SIVEC" className="sivec-nav-drawer-links">
+            {accesos.map(([ruta, nombre]) => (
+              <Link key={ruta} to={ruta} onClick={() => menu.current.close()}
+                aria-current={ruta === location.pathname + location.hash ? 'page' : undefined}>{nombre}</Link>
+            ))}
+          </nav>
+        </div>
+      </dialog>
     </header>
   )
 }
