@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import ConfirmarBaja from '../components/ConfirmarBaja'
 import { Link } from 'react-router-dom'
 import useActualizarLista from '../hooks/useActualizarLista'
 import { useAuth } from '../context/AuthContext'
@@ -53,6 +54,7 @@ export default function Cronogramas() {
   const [cargandoFilas, setCargandoFilas] = useState(true)
   const [guardando, setGuardando] = useState(false)
   const [bajandoId, setBajandoId] = useState(null)
+  const [bajaPendiente, setBajaPendiente] = useState(null)
 
   const [sugerencia, setSugerencia] = useState(null)
   const { id_disciplina, dia_semana, hora_inicio, hora_fin, vigencia_desde, vigencia_hasta } = form
@@ -234,7 +236,6 @@ export default function Cronogramas() {
   }
 
   const baja = async (f) => {
-    if (!window.confirm(`¿Dar de baja ${f.disciplina} (${f.dia_semana} ${f.hora_inicio.slice(0, 5)})?`)) return
     setMensaje(null)
     setBajandoId(f.id_cronograma)
     try {
@@ -415,13 +416,21 @@ export default function Cronogramas() {
           acciones={(f) => (
             <>
               <button type="button" onClick={() => editar(f)} className="offer-table-action">Editar</button>
-              <button type="button" onClick={() => baja(f)} disabled={bajandoId !== null} className="offer-table-action danger">
+              <button type="button" onClick={() => setBajaPendiente(f)} disabled={bajandoId !== null} className="offer-table-action danger">
                 {bajandoId === f.id_cronograma ? 'Procesando…' : 'Dar de baja'}
               </button>
             </>
           )}
         />
       </div>
+      {bajaPendiente && (
+        <ConfirmarBaja
+          titulo="Dar de baja cronograma"
+          mensaje={`¿Dar de baja ${bajaPendiente.disciplina} (${bajaPendiente.dia_semana} ${bajaPendiente.hora_inicio.slice(0, 5)})?`}
+          onCancelar={() => setBajaPendiente(null)}
+          onConfirmar={() => { setBajaPendiente(null); void baja(bajaPendiente) }}
+        />
+      )}
     </main>
   )
 }

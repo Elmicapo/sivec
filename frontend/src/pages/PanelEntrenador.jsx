@@ -65,8 +65,8 @@ export default function PanelEntrenador() {
                     </label>
                   )}
                   {visibles.length ? (
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-left border-collapse">
+                    <div className="sivec-table-container" role="region" aria-label="Tabla de deportistas inscritos" tabIndex={0}>
+                      <table className="sivec-table">
                         <thead className="bg-gray-50 border-b border-gray-200 text-xs uppercase">
                           <tr>{['Disciplina', 'Deportista', 'Fecha de inscripción'].map(titulo => (
                             <th key={titulo} scope="col" className="px-5 py-3">{titulo}</th>
@@ -83,7 +83,7 @@ export default function PanelEntrenador() {
                         </tbody>
                       </table>
                     </div>
-                  ) : <p>{filas.length ? 'No hay coincidencias.' : 'No tienes deportistas inscritos en tus disciplinas.'}</p>}
+                  ) : <p className="offer-state">{filas.length ? 'No hay coincidencias.' : 'No tienes deportistas inscritos en tus disciplinas.'}</p>}
                 </div>
               )
             }}

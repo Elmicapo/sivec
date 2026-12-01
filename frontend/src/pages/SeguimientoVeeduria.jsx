@@ -41,18 +41,18 @@ export default function SeguimientoVeeduria() {
                     <h1>Consultar reporte ciudadano</h1>
                     <p>Usa el código que recibiste al enviar tu reporte para conocer su estado.</p>
                 </header>
-                <form className="offer-filter-panel" onSubmit={consultar}>
+                <form className="sivec-card space-y-3" onSubmit={consultar}>
                     <label className="offer-field">
                         Código de seguimiento
-                        <input value={codigo} onChange={event => setCodigo(event.target.value)} required
+                        <input className="sivec-input" value={codigo} onChange={event => setCodigo(event.target.value)} required
                             autoComplete="off" spellCheck={false} disabled={cargando} />
                     </label>
                     <div className="offer-filter-actions">
-                        <button className="offer-button offer-button-primary" disabled={cargando}>
+                        <button className="sivec-button sivec-button-primary" disabled={cargando}>
                             {cargando ? 'Consultando…' : 'Consultar'}
                         </button>
                     </div>
-                    {error && <p role="alert" className="offer-notice error">{error}</p>}
+                    {error && <p role="alert" className="sivec-alert sivec-alert-error">{error}</p>}
                 </form>
                 {reporte && (
                     <section aria-labelledby="resultado-seguimiento" className="offer-filter-panel space-y-3" aria-live="polite">
@@ -61,7 +61,7 @@ export default function SeguimientoVeeduria() {
                         <p><strong>Estado propuesto:</strong> {reporte.estado_propuesto}</p>
                         <p><strong>Fecha de recepción:</strong> {reporte.fecha_recepcion}</p>
                         {reporte.fecha_oficializacion && <p><strong>Semáforo oficializado:</strong> {reporte.fecha_oficializacion}</p>}
-                        {reporte.observacion_cmj && <p className="whitespace-pre-wrap"><strong>Observación del CMJ:</strong> {reporte.observacion_cmj}</p>}
+                        {reporte.observacion_cmj && <p className="whitespace-pre-wrap wrap-anywhere"><strong>Observación del CMJ:</strong> {reporte.observacion_cmj}</p>}
                     </section>
                 )}
             </div>

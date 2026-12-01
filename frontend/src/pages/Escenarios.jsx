@@ -531,7 +531,7 @@ export default function Escenarios() {
 
       <footer className="home-footer">
         <Link aria-label="SIVEC, inicio" className="home-footer-brand" to="/">
-          <span className="home-brand-mark">S</span>
+          <span className="site-brand-symbol"><img src="/branding/SIVEC_isotipo.svg" alt="" /></span>
           <span><strong>SIVEC</strong><small>Apartadó, Antioquia</small></span>
         </Link>
         <p>Sistema de Información, Veeduría y Espacios para el Deporte y la Cultura de Apartadó, Antioquia, Colombia.</p>

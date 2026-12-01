@@ -176,7 +176,7 @@ export default function AdminDisciplinas() {
                     </button>
                 </header>
 
-                <section aria-labelledby="formulario-disciplina" className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                <section aria-labelledby="formulario-disciplina" className="sivec-card">
                     <h2 id="formulario-disciplina" className="text-xl font-bold mb-6 text-gray-800 border-b pb-3">
                         {editando ? 'Editar disciplina' : 'Nueva disciplina'}
                     </h2>
@@ -234,7 +234,7 @@ export default function AdminDisciplinas() {
                     </form>
                 </section>
 
-                <section aria-labelledby="lista-disciplinas" className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+                <section aria-labelledby="lista-disciplinas" className="sivec-card sivec-card-flush overflow-hidden">
                     <header className="px-6 py-4 border-b border-gray-200 bg-gray-50 flex flex-wrap items-center justify-between gap-3">
                         <h2 id="lista-disciplinas" className="font-semibold">Disciplinas registradas</h2>
                     </header>
@@ -263,8 +263,8 @@ export default function AdminDisciplinas() {
                                     </li>
                                 ))}
                             </ul>
-                            <div className="hidden overflow-x-auto xl:block">
-                                <table className="w-full text-left border-collapse">
+                            <div className="sivec-table-container sivec-table-container-flush hidden xl:block" role="region" aria-labelledby="lista-disciplinas" tabIndex={0}>
+                                <table className="sivec-table">
                                     <thead className="bg-gray-50 border-b border-gray-200 text-xs uppercase">
                                         <tr>{['Nombre', 'Categoría', 'Población', 'Cupos usados', 'Escenarios', 'Estado', 'Acciones'].map(titulo => (
                                             <th scope="col" key={titulo} className="px-6 py-3">{titulo}</th>
@@ -294,7 +294,7 @@ export default function AdminDisciplinas() {
             {cambioPendiente && (
                 <dialog ref={dialogoEstado} aria-labelledby="titulo-cambio-disciplina" aria-describedby="aviso-cambio-disciplina"
                     onCancel={() => setCambioPendiente(null)}
-                    className="m-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-xl border border-gray-200 bg-white p-6 text-gray-900 shadow-xl backdrop:bg-black/50">
+                    className="sivec-dialog m-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-xl border border-gray-200 bg-white p-6 text-gray-900 shadow-xl backdrop:bg-black/50">
                     <h2 id="titulo-cambio-disciplina" className="text-xl font-bold">
                         {reactivacionPendiente ? 'Reactivar disciplina' : 'Dar de baja disciplina'}
                     </h2>
@@ -303,7 +303,7 @@ export default function AdminDisciplinas() {
                             ? `${cambioPendiente.nombre} está dada de baja. ¿Quieres reactivarla? Sus cronogramas se gestionan por separado.`
                             : `¿Dar de baja ${cambioPendiente.nombre} y desactivar sus cronogramas?`}
                     </p>
-                    <form className="mt-6 grid grid-cols-2 gap-3" onSubmit={event => { event.preventDefault(); confirmarCambio(); }}>
+                    <form className="sivec-dialog-actions mt-6" onSubmit={event => { event.preventDefault(); confirmarCambio(); }}>
                         <button type="button" autoFocus className="offer-button offer-button-secondary"
                             onClick={() => setCambioPendiente(null)}>Cancelar</button>
                         <button type="submit" className="offer-button offer-button-primary min-h-11">

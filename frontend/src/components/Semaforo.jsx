@@ -16,7 +16,7 @@ export default function Semaforo({ estado }) {
       aria-label={`Estado del escenario: ${TEXTOS[estado] || 'No disponible'}`}
       className={COLORES[estado] || 'sivec-status sivec-status-neutral'}
     >
-      {estado} · {TEXTOS[estado] || ''}
+      {TEXTOS[estado] ? `${estado} · ${TEXTOS[estado]}` : 'Estado no disponible'}
     </span>
   )
 }

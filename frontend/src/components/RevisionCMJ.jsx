@@ -108,7 +108,7 @@ export default function RevisionCMJ({ tipo, item, cerrar, finalizar }) {
     };
 
     return (
-        <dialog ref={dialogo} aria-labelledby="titulo-revision-cmj" className="m-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-xl border border-gray-200 bg-white p-6 text-gray-900 shadow-xl backdrop:bg-black/50"
+        <dialog ref={dialogo} aria-labelledby="titulo-revision-cmj" className="sivec-dialog m-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-xl border border-gray-200 bg-white p-6 text-gray-900 shadow-xl backdrop:bg-black/50"
             onCancel={event => { event.preventDefault(); if (!guardando) cerrar(); }}>
             <header className="mb-4 border-b border-gray-200 pb-3">
                 <h2 id="titulo-revision-cmj" className="text-xl font-bold text-[#173F35]">{titulo}</h2>
@@ -155,10 +155,10 @@ export default function RevisionCMJ({ tipo, item, cerrar, finalizar }) {
             {error && <p className="sivec-alert sivec-alert-error mt-4" role="alert">{error}</p>}
             {guardando && <p className="mt-4 text-sm" role="status">Guardando decisión…</p>}
 
-            <footer className="mt-6 flex flex-wrap justify-end gap-2 border-t border-gray-200 pt-4">
-                <button type="button" className="offer-button offer-button-secondary" onClick={cerrar} disabled={guardando}>Cancelar</button>
+            <footer className="sivec-dialog-actions mt-6">
+                <button type="button" className="sivec-button sivec-button-secondary" onClick={cerrar} disabled={guardando}>Cancelar</button>
                 {!oficializacion && <button type="button" className="sivec-button sivec-button-danger" onClick={() => decidir('rechazar')} disabled={guardando || (!propuesta && !detalle)}>Rechazar</button>}
-                <button type="button" className="offer-button offer-button-primary" onClick={() => decidir('aceptar')} disabled={guardando || (propuesta ? !item.tipo_escenario : !detalle)}>
+                <button type="button" className="sivec-button sivec-button-primary" onClick={() => decidir('aceptar')} disabled={guardando || (propuesta ? !item.tipo_escenario : !detalle)}>
                     {propuesta ? 'Aprobar propuesta' : oficializacion ? 'Confirmar oficialización' : 'Validar reporte'}
                 </button>
             </footer>

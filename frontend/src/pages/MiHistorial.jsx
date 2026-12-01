@@ -48,8 +48,8 @@ export default function MiHistorial() {
         {historial && (
           <div className="agenda-table-shell">
             <p className="agenda-scroll-hint">Desliza horizontalmente para consultar todas las columnas.</p>
-            <div aria-label="Historial de inscripciones" className="agenda-table-scroll" role="region" tabIndex={0}>
-            <table className="agenda-table">
+            <div aria-label="Historial de inscripciones" className="sivec-table-container sivec-table-container-flush agenda-table-scroll" role="region" tabIndex={0}>
+            <table className="sivec-table agenda-table">
               <thead>
                 <tr>
                   <th scope="col">Disciplina</th>

@@ -66,7 +66,7 @@ const SolicitudesEntrenadores = () => {
                     <p>Revisa las solicitudes de los entrenadores para vincularse a una disciplina.</p>
                 </header>
 
-                <section aria-labelledby="solicitudes-pendientes" className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+                <section aria-labelledby="solicitudes-pendientes" className="sivec-card sivec-card-flush overflow-hidden">
                     <header className="px-6 py-4 border-b border-gray-200 bg-gray-50 flex flex-wrap items-center justify-between gap-3">
                         <h2 id="solicitudes-pendientes" className="text-lg font-semibold text-gray-800">Solicitudes pendientes</h2>
                         <button type="button" onClick={() => cargarSolicitudes()} disabled={cargando || resolviendo} className="offer-button offer-button-secondary">
@@ -82,12 +82,12 @@ const SolicitudesEntrenadores = () => {
 
                     {!errorCarga && (
                         cargando || solicitudes.length === 0 ? (
-                            <p className="p-6 text-center text-sm text-gray-600" role="status">
+                            <p className="offer-state m-4 text-sm" role="status">
                                 {cargando ? 'Cargando solicitudes…' : 'No hay solicitudes pendientes.'}
                             </p>
                         ) : (
-                            <div className="overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2" role="region" aria-label="Tabla de solicitudes pendientes" tabIndex={0}>
-                                <table className="w-full text-left border-collapse">
+                            <div className="sivec-table-container sivec-table-container-flush" role="region" aria-label="Tabla de solicitudes pendientes" tabIndex={0}>
+                                <table className="sivec-table">
                                     <thead className="bg-gray-50 border-b border-gray-200 text-xs text-gray-500 uppercase tracking-wider">
                                         <tr>
                                             <th scope="col" className="px-6 py-3 font-medium">Entrenador</th>

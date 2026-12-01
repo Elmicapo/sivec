@@ -71,7 +71,7 @@ export default function AuthModal({ mode }) {
       <section
         aria-labelledby="auth-modal-title"
         aria-modal="true"
-        className="auth-modal"
+        className="auth-modal sivec-dialog"
         ref={dialogRef}
         role="dialog"
         tabIndex={-1}

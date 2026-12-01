@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
+import ConfirmarBaja from '../components/ConfirmarBaja'
 import api from '../services/api'
+import Semaforo from '../components/Semaforo'
 
 const ruta = '/escenarios/administracion'
 const inicial = { nombre: '', ubicacion: '', tipo: '', capacidad_aforo: '' }
@@ -10,6 +12,7 @@ export default function AdminEscenarios() {
   const [editando, setEditando] = useState(null)
   const [ocupado, setOcupado] = useState(false)
   const [aviso, setAviso] = useState(null)
+  const [bajaPendiente, setBajaPendiente] = useState(null)
 
   const cargar = async () => {
     try {
@@ -47,7 +50,6 @@ export default function AdminEscenarios() {
   }
 
   const baja = async escenario => {
-    if (!window.confirm(`¿Dar de baja ${escenario.nombre} y sus cronogramas activos?`)) return
     setOcupado(true)
     setAviso(null)
     try {
@@ -67,9 +69,9 @@ export default function AdminEscenarios() {
     <main className="offer-page">
       <div className="offer-container space-y-6">
         <header className="offer-page-heading"><h1>Administrar escenarios</h1></header>
-        <form className="offer-filter-panel space-y-4" onSubmit={guardar}>
+        <form className="sivec-card space-y-4" onSubmit={guardar}>
           <h2>{editando ? 'Editar escenario' : 'Nuevo escenario'}</h2>
-          <fieldset disabled={ocupado} className="offer-filter-grid">
+          <fieldset disabled={ocupado} className="offer-filter-grid offer-filter-grid-two">
             {[['nombre', 'Nombre', 120], ['ubicacion', 'Ubicación', 200], ['tipo', 'Tipo', 60]].map(([campo, etiqueta, max]) => (
               <label className="offer-field" key={campo}>{etiqueta}
                 <input value={form[campo]} maxLength={max} required
@@ -87,16 +89,17 @@ export default function AdminEscenarios() {
           </div>
         </form>
         {aviso && <p role={aviso.error ? 'alert' : 'status'} className={`offer-notice ${aviso.error ? 'error' : 'ok'}`}>{aviso.error || aviso.texto}</p>}
-        <section className="offer-filter-panel space-y-4">
+        <section className="sivec-card space-y-4">
           <h2>Escenarios registrados</h2>
-          {!filas && !aviso?.error && <p role="status">Cargando escenarios…</p>}
-          {filas?.length === 0 && <p>No hay escenarios registrados.</p>}
+          {!filas && !aviso?.error && <p className="offer-state" role="status">Cargando escenarios…</p>}
+          {filas?.length === 0 && <p className="offer-state">No hay escenarios registrados.</p>}
           <ul className="divide-y divide-gray-200">
             {filas?.map(escenario => (
               <li key={escenario.id_escenario} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div>
                   <strong>{escenario.nombre}</strong>
-                  <p>{escenario.ubicacion} · {escenario.tipo} · {escenario.activo ? escenario.estado_semaforo : 'Dado de baja'}</p>
+                  <p className="mt-1 mb-2 wrap-anywhere">{escenario.ubicacion} · {escenario.tipo}</p>
+                  {escenario.activo ? <Semaforo estado={escenario.estado_semaforo} /> : <span className="sivec-status sivec-status-neutral">Dado de baja</span>}
                 </div>
                 <div className="flex flex-wrap gap-4">
                   <button type="button" className="offer-table-action" disabled={ocupado} onClick={() => {
@@ -104,13 +107,21 @@ export default function AdminEscenarios() {
                     setForm({ nombre: escenario.nombre, ubicacion: escenario.ubicacion, tipo: escenario.tipo, capacidad_aforo: escenario.capacidad_aforo ?? '' })
                     window.scrollTo({ top: 0, behavior: 'smooth' })
                   }}>Editar</button>
-                  {Boolean(escenario.activo) && <button type="button" className="offer-table-action danger" disabled={ocupado} onClick={() => baja(escenario)}>Dar de baja</button>}
+                  {Boolean(escenario.activo) && <button type="button" className="offer-table-action danger" disabled={ocupado} onClick={() => setBajaPendiente(escenario)}>Dar de baja</button>}
                 </div>
               </li>
             ))}
           </ul>
         </section>
       </div>
+      {bajaPendiente && (
+        <ConfirmarBaja
+          titulo="Dar de baja escenario"
+          mensaje={`¿Dar de baja ${bajaPendiente.nombre} y sus cronogramas activos?`}
+          onCancelar={() => setBajaPendiente(null)}
+          onConfirmar={() => { setBajaPendiente(null); void baja(bajaPendiente) }}
+        />
+      )}
     </main>
   )
 }

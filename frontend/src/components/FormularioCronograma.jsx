@@ -68,7 +68,7 @@ const FormularioCronograma = ({ onSuccess }) => {
             
             <div>
                 <label className="sivec-label" htmlFor="dia_semana">Día de la semana</label>
-                <select className="sivec-select w-full" id="dia_semana" name="dia_semana" value={formData.dia_semana} required onChange={handleChange}>
+                <select className="sivec-input" id="dia_semana" name="dia_semana" value={formData.dia_semana} required onChange={handleChange}>
                     <option value="LUNES">Lunes</option>
                     <option value="MARTES">Martes</option>
                     <option value="MIERCOLES">Miércoles</option>
@@ -95,7 +95,7 @@ const FormularioCronograma = ({ onSuccess }) => {
                 <input className="sivec-input w-full" type="date" id="vigencia_desde" name="vigencia_desde" value={formData.vigencia_desde} required onChange={handleChange} />
             </div>
             
-            <button className="sivec-btn-primary w-full mt-4" type="submit">
+            <button className="sivec-button sivec-button-primary w-full mt-4" type="submit">
                 Guardar Cronograma
             </button>
         </form>

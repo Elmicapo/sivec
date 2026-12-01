@@ -1,11 +1,14 @@
 // frontend/src/pages/PanelAdmin.jsx
 import React, { useState, useEffect } from 'react';
+import ConfirmarBaja from '../components/ConfirmarBaja';
 import FormularioCronograma from '../components/FormularioCronograma';
 import api, { darDeBajaCronograma } from '../services/api'; 
 
 const PanelAdmin = () => {
     const [cronogramas, setCronogramas] = useState([]);
     const [cargando, setCargando] = useState(true);
+    const [bajaPendiente, setBajaPendiente] = useState(null);
+    const [aviso, setAviso] = useState(null);
 
     const cargarCronogramas = async () => {
         try {
@@ -24,25 +27,26 @@ const PanelAdmin = () => {
     }, []);
 
     const handleEliminar = async (idCronograma) => {
-        if (!window.confirm('¿Estás seguro de que deseas dar de baja este horario?')) return;
+        setAviso(null);
         try {
             const respuesta = await darDeBajaCronograma(idCronograma);
             if (respuesta.success) {
-                alert('Cronograma dado de baja exitosamente');
+                setAviso({ texto: 'Cronograma dado de baja exitosamente' });
                 cargarCronogramas(); 
             }
-        } catch (error) {
-            alert('Error al desactivar el cronograma');
+        } catch {
+            setAviso({ texto: 'Error al desactivar el cronograma', error: true });
         }
     };
 
 return (
-        <div className="bg-gray-900 min-h-screen p-8">
-            <div className="max-w-7xl mx-auto">
-                <h2 className="text-3xl font-bold text-green-400 mb-8 border-b border-gray-700 pb-4">
+        <div className="offer-page">
+            <div className="offer-container">
+                <h2 className="text-3xl font-bold mb-8 pb-4">
                     Panel Administrativo - Gestión de Cronogramas
                 </h2>
 
+                {aviso && <p className={`sivec-alert sivec-alert-${aviso.error ? 'error' : 'success'} mb-4`} role={aviso.error ? 'alert' : 'status'}>{aviso.texto}</p>}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                     {/* 1. CONTENEDOR DEL FORMULARIO AHORA USA SIVEC-CARD */}
                     <div className="lg:col-span-1 sivec-card h-fit">
@@ -51,7 +55,7 @@ return (
 
                     {/* 2. CONTENEDOR DE LA TABLA AHORA USA SIVEC-CARD */}
                     <div className="lg:col-span-2 sivec-card">
-                        <h3 className="text-xl font-semibold mb-4 text-gray-200">Horarios Registrados</h3>
+                        <h3 className="text-xl font-semibold mb-4">Horarios Registrados</h3>
                         
                         {cargando ? (
                             <p className="text-gray-400">Cargando cronogramas...</p>
@@ -80,8 +84,8 @@ return (
                                                 <td>{crono.entrenador}</td>
                                                 <td className="text-center">
                                                     <button 
-                                                        onClick={() => handleEliminar(crono.id_cronograma)}
-                                                        className="bg-red-600/80 hover:bg-red-500 text-white px-3 py-1 rounded text-xs transition"
+                                                        onClick={() => setBajaPendiente(crono.id_cronograma)}
+                                                        className="sivec-button sivec-button-danger text-sm"
                                                     >
                                                         Dar de baja
                                                     </button>
@@ -98,6 +102,14 @@ return (
                     </div>
                 </div>
             </div>
+            {bajaPendiente !== null && (
+                <ConfirmarBaja
+                    titulo="Dar de baja cronograma"
+                    mensaje="¿Estás seguro de que deseas dar de baja este horario?"
+                    onCancelar={() => setBajaPendiente(null)}
+                    onConfirmar={() => { setBajaPendiente(null); void handleEliminar(bajaPendiente); }}
+                />
+            )}
         </div>
     );
 }

@@ -3,6 +3,8 @@ import { Link, useParams } from 'react-router-dom'
 import api from '../services/api'
 import { getHistorialEscenario } from '../services/veeduriaService'
 
+import Semaforo from '../components/Semaforo'
+
 export default function DetalleEscenario() {
   const { id } = useParams()
   const [ficha, setFicha] = useState(null)
@@ -19,8 +21,8 @@ export default function DetalleEscenario() {
     return () => { activa = false }
   }, [id])
 
-  if (ficha?.id !== id) return <main className="offer-page"><p role="status">Cargando escenario…</p></main>
-  if (ficha.error) return <main className="offer-page"><p role="alert">{ficha.error}</p></main>
+  if (ficha?.id !== id) return <main className="offer-page"><p className="offer-container offer-state" role="status">Cargando escenario…</p></main>
+  if (ficha.error) return <main className="offer-page"><p className="offer-container offer-state offer-state-error" role="alert">{ficha.error}</p></main>
 
   const escenario = ficha.datos
   const informes = historial?.id === id ? historial : null
@@ -32,7 +34,7 @@ export default function DetalleEscenario() {
           <dl className="offer-card-details">
             <div><dt>Tipo</dt><dd>{escenario.tipo}</dd></div>
             <div><dt>Aforo</dt><dd>{escenario.capacidad_aforo ?? 'Sin registrar'}</dd></div>
-            <div><dt>Semáforo</dt><dd>{escenario.estado_semaforo}</dd></div>
+            <div><dt>Semáforo</dt><dd><Semaforo estado={escenario.estado_semaforo} /></dd></div>
             <div><dt>Última actualización del semáforo</dt><dd>{escenario.fecha_ultima_actualizacion || 'Sin registrar'}</dd></div>
             <div><dt>Disciplinas</dt><dd>{escenario.disciplinas.map(d => d.nombre).join(', ') || 'Sin disciplinas vinculadas'}</dd></div>
           </dl>

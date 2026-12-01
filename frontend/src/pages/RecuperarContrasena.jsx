@@ -63,7 +63,7 @@ export default function RecuperarContrasena({ restablecer = false }) {
                     onChange={event => setCorreo(event.target.value)} maxLength={254} required disabled={enviando} />
                 </label>
               )}
-              <button className="offer-button offer-button-primary" type="submit" disabled={enviando}>
+              <button className="sivec-button sivec-button-primary" type="submit" disabled={enviando}>
                 {enviando ? 'Procesando…' : restablecer ? 'Guardar contraseña' : 'Enviar enlace'}
               </button>
             </form>

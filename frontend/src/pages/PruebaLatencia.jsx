@@ -81,7 +81,7 @@ export default function PruebaLatencia() {
                   {tiempos.map((ms, indice) => <li key={indice}>10.000 {conjunto} en {ms} ms</li>)}
                 </ol>
                 {tiempos.length === 3 && <p role="status">Mediana de {conjunto}: {[...tiempos].sort((a, b) => a - b)[1]} ms.</p>}
-                {error && <p role="alert">{error}</p>}
+                {error && <p className="sivec-alert sivec-alert-error" role="alert">{error}</p>}
               </section>
             )
           })}

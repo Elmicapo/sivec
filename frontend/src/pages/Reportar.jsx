@@ -455,15 +455,8 @@ export default function Reportar() {
     setErrores((actual) => ({ ...actual, corregimiento: '', localidad: '' }))
   }
 
-  const clasePaso = (activo, completado) => (
-    `flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-sm font-bold transition ${
-      activo
-        ? 'border-cyan-300 bg-cyan-300 text-slate-950 shadow-[0_0_24px_rgba(34,211,238,.35)]'
-        : completado
-          ? 'border-blue-400 bg-blue-500/20 text-blue-200'
-          : 'border-slate-700 bg-slate-900 text-slate-500'
-    }`
-  )
+  const clasePaso = (activo, completado) =>
+    `sivec-report-step-number${activo ? ' is-current' : completado ? ' is-complete' : ''}`
 
   const copiarCodigo = async () => {
     try {
@@ -609,8 +602,8 @@ export default function Reportar() {
           </section>
         ) : (
           <>
-        <nav aria-label={form.tipo_escenario === 'existente' ? 'Progreso del reporte' : 'Progreso de la propuesta'} className="mb-6 rounded-2xl border border-slate-800 bg-slate-900/80 p-4 shadow-xl shadow-black/10 sm:p-5">
-          <ol className="grid grid-cols-4 gap-2 sm:gap-4">
+        <nav aria-label={form.tipo_escenario === 'existente' ? 'Progreso del reporte' : 'Progreso de la propuesta'} className="sivec-report-progress mb-6 rounded-2xl p-4 sm:p-5">
+          <ol className="sivec-report-progress-grid">
             {pasos.map((item, index) => (
               <li key={item.titulo} className="min-w-0">
                 <button
@@ -622,7 +615,7 @@ export default function Reportar() {
                 >
                   <span className={clasePaso(index === paso, index < paso)}>{index < paso ? '✓' : index + 1}</span>
                   <span className="min-w-0">
-                    <span className={`block truncate text-xs font-bold sm:text-sm ${index === paso ? 'text-white' : index < paso ? 'text-blue-200' : 'text-slate-500'}`}>
+                    <span className="sivec-report-progress-label block text-xs font-bold sm:text-sm">
                       {item.titulo}
                     </span>
                     <span className="hidden truncate text-xs text-slate-500 sm:block">{item.detalle}</span>
@@ -631,8 +624,8 @@ export default function Reportar() {
               </li>
             ))}
           </ol>
-          <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-slate-800" role="progressbar" aria-label="Progreso" aria-valuemin="1" aria-valuemax={pasos.length} aria-valuenow={paso + 1}>
-            <div className="h-full rounded-full bg-gradient-to-r from-blue-500 to-cyan-300 transition-all duration-300" style={{ width: `${((paso + 1) / pasos.length) * 100}%` }} />
+          <div className="sivec-report-progress-track mt-4 h-1.5 overflow-hidden rounded-full" role="progressbar" aria-label="Progreso" aria-valuemin="1" aria-valuemax={pasos.length} aria-valuenow={paso + 1}>
+            <div className="sivec-report-progress-fill h-full rounded-full transition-all duration-300" style={{ width: `${((paso + 1) / pasos.length) * 100}%` }} />
           </div>
         </nav>
 

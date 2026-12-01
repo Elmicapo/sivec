@@ -8,6 +8,8 @@ import {
     getSolicitudesEscenarioPendientes
 } from '../services/veeduriaService';
 
+import Semaforo from '../components/Semaforo';
+
 function SeccionCMJ({ titulo, consultar, vacio, children }) {
     const [actualizacion, setActualizacion] = useState(0);
     const [consulta, setConsulta] = useState({ cargando: true });
@@ -35,17 +37,17 @@ function SeccionCMJ({ titulo, consultar, vacio, children }) {
     };
 
     return (
-        <section className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden" aria-busy={Boolean(consulta.cargando)}>
+        <section className="sivec-card sivec-card-flush overflow-hidden" aria-busy={Boolean(consulta.cargando)}>
             <header className="px-5 py-4 border-b border-gray-200 bg-gray-50 flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-base font-bold text-gray-800">{titulo}</h2>
                 <button type="button" onClick={actualizar} disabled={consulta.cargando} className="offer-button offer-button-secondary" aria-label={`Actualizar: ${titulo}`}>
                     Actualizar
                 </button>
             </header>
-            {consulta.cargando && <p className="p-5 text-sm text-gray-600" role="status">Cargando…</p>}
+            {consulta.cargando && <p className="offer-state m-4 text-sm" role="status">Cargando…</p>}
             {consulta.error && <p className="sivec-alert sivec-alert-error m-5" role="alert">{consulta.error}</p>}
             {consulta.filas && (consulta.filas.length ? children(consulta.filas) : (
-                <p className="p-5 text-sm text-gray-600">{vacio}</p>
+                <p className="offer-state m-4 text-sm">{vacio}</p>
             ))}
         </section>
     );
@@ -58,7 +60,10 @@ function ListaReportes({ reportes, oficializacion = false, abrir }) {
                 <li key={reporte.id_reporte} className="p-5 space-y-2 text-sm text-gray-700">
                     <h3 className="font-semibold text-gray-900">{reporte.escenario}</h3>
                     <p>Reporte #{reporte.id_reporte} · {reporte.fecha_reporte}</p>
-                    <p>{oficializacion && `Estado actual: ${reporte.estado_actual} · `}Estado propuesto: {reporte.estado_propuesto}</p>
+                    <div className="flex flex-wrap gap-x-4 gap-y-2">
+                        {oficializacion && <span className="flex flex-wrap items-center gap-2">Estado actual: <Semaforo estado={reporte.estado_actual} /></span>}
+                        <span className="flex flex-wrap items-center gap-2">Estado propuesto: <span className="sivec-status sivec-status-neutral">{reporte.estado_propuesto}</span></span>
+                    </div>
                     {reporte.descripcion && <p className="whitespace-pre-wrap wrap-break-word">{reporte.descripcion}</p>}
                     <button type="button" className="offer-button offer-button-secondary mt-2" onClick={() => abrir(reporte)}>
                         {oficializacion ? 'Revisar oficialización' : 'Revisar reporte'}
@@ -127,8 +132,8 @@ export function HistoricoVeedurias() {
     return (
         <SeccionCMJ titulo="Histórico de veedurías" consultar={getHistorico} vacio="Todavía no hay reportes en el histórico.">
             {filas => (
-                <div className="overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2" role="region" aria-label="Tabla del histórico de veedurías" tabIndex={0}>
-                    <table className="w-full text-left border-collapse">
+                <div className="sivec-table-container sivec-table-container-flush" role="region" aria-label="Tabla del histórico de veedurías" tabIndex={0}>
+                    <table className="sivec-table">
                         <thead className="bg-gray-50 border-b border-gray-200 text-xs text-gray-500 uppercase tracking-wider">
                             <tr>
                                 {['Escenario', 'Reportante', 'Estado propuesto', 'Estado', 'Validó', 'Fecha del reporte', 'Observación'].map(columna => (

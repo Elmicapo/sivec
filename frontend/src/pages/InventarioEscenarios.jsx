@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getEscenarios } from '../services/veeduriaService'
 
+import Semaforo from '../components/Semaforo'
+
 export default function InventarioEscenarios() {
   const [consulta, setConsulta] = useState(null)
   const [color, setColor] = useState('')
@@ -27,14 +29,14 @@ export default function InventarioEscenarios() {
               <option value="ROJO">Rojo · Deteriorado</option>
             </select>
           </label>
-          {!consulta && <p role="status">Cargando escenarios…</p>}
-          {consulta?.error && <p role="alert">{consulta.error}</p>}
-          {filas?.length === 0 && <p>No hay escenarios para este filtro.</p>}
+          {!consulta && <p className="offer-state" role="status">Cargando escenarios…</p>}
+          {consulta?.error && <p className="offer-state offer-state-error" role="alert">{consulta.error}</p>}
+          {filas?.length === 0 && <p className="offer-state">No hay escenarios para este filtro.</p>}
           <ul className="divide-y divide-gray-200">
             {filas?.map(escenario => (
               <li key={escenario.id_escenario} className="py-3">
                 <Link className="offer-text-link" to={`/escenarios/${escenario.id_escenario}`}>{escenario.nombre}</Link>
-                <p>{escenario.estado_semaforo} · {escenario.ubicacion}</p>
+                <div className="mt-2 flex flex-wrap items-center gap-2"><Semaforo estado={escenario.estado_semaforo} /><span>{escenario.ubicacion}</span></div>
               </li>
             ))}
           </ul>

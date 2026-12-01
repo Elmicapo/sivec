@@ -88,7 +88,7 @@ const MisSolicitudesEntrenador = () => {
                     <p>Solicita vincularte a una disciplina y consulta el estado de tus solicitudes.</p>
                 </header>
 
-                <section aria-labelledby="nueva-vinculacion" className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                <section aria-labelledby="nueva-vinculacion" className="sivec-card">
                     <h2 id="nueva-vinculacion" className="text-xl font-bold mb-6 text-gray-800 border-b pb-3">
                         Nueva solicitud
                     </h2>
@@ -99,7 +99,7 @@ const MisSolicitudesEntrenador = () => {
                             </label>
                             <select
                                 id="disciplina-vinculacion"
-                                className="w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 text-sm p-2.5 border bg-white disabled:bg-gray-50 disabled:text-gray-500"
+                                className="sivec-input disabled:opacity-60"
                                 value={disciplinaId}
                                 onChange={event => setDisciplinaId(event.target.value)}
                                 disabled={enviando || errorCarga || !disciplinas.length}
@@ -117,7 +117,7 @@ const MisSolicitudesEntrenador = () => {
                         <div className="flex justify-end mt-2">
                             <button
                                 type="submit"
-                                className="w-full sm:w-auto bg-[#173F35] text-white px-6 py-2.5 rounded-md hover:bg-green-800 transition-colors text-sm font-medium shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
+                                className="sivec-button sivec-button-primary w-full sm:w-auto"
                                 disabled={cargando || enviando || errorCarga || !disciplinaId || !disciplinas.length}
                             >
                                 {enviando ? 'Enviando…' : 'Enviar solicitud'}
@@ -133,7 +133,7 @@ const MisSolicitudesEntrenador = () => {
                     </form>
                 </section>
 
-                <section aria-labelledby="historial-vinculacion" className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+                <section aria-labelledby="historial-vinculacion" className="sivec-card sivec-card-flush overflow-hidden">
                     <header className="px-6 py-4 border-b border-gray-200 bg-gray-50 flex flex-wrap items-center justify-between gap-3">
                         <h2 id="historial-vinculacion" className="text-lg font-semibold text-gray-800">
                             Historial de solicitudes
@@ -147,12 +147,12 @@ const MisSolicitudesEntrenador = () => {
                     )}
                     {!errorCarga && (
                         cargando || solicitudes.length === 0 ? (
-                            <p className="p-6 text-center text-sm text-gray-600" role="status">
+                            <p className="offer-state m-4 text-sm" role="status">
                                 {cargando ? 'Cargando solicitudes…' : 'Aún no tienes solicitudes de vinculación.'}
                             </p>
                         ) : (
-                            <div className="overflow-x-auto">
-                                <table aria-labelledby="historial-vinculacion" className="w-full text-left border-collapse">
+                            <div className="sivec-table-container sivec-table-container-flush" role="region" aria-labelledby="historial-vinculacion" tabIndex={0}>
+                                <table aria-labelledby="historial-vinculacion" className="sivec-table">
                                     <thead className="bg-gray-50 border-b border-gray-200 text-xs text-gray-500 uppercase tracking-wider">
                                         <tr>
                                             <th scope="col" className="px-6 py-3 font-medium">Disciplina</th>
@@ -166,7 +166,7 @@ const MisSolicitudesEntrenador = () => {
                                                 <td className="px-6 py-4 font-semibold text-gray-900">{sol.disciplina}</td>
                                                 <td className="px-6 py-4 whitespace-nowrap text-gray-600">{sol.fecha_solicitud}</td>
                                                 <td className="px-6 py-4">
-                                                    <span className={`sivec-status sivec-status-${sol.estado === 'APROBADA' ? 'green' : sol.estado === 'RECHAZADA' ? 'red' : 'yellow'}`}>
+                                                    <span className="sivec-status sivec-status-neutral">
                                                         {sol.estado || 'PENDIENTE'}
                                                     </span>
                                                 </td>

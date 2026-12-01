@@ -10,8 +10,8 @@ export default function TablaAgenda({ filas, acciones, vacio = 'No hay horarios 
   return (
     <div className="agenda-table-shell">
       <p className="agenda-scroll-hint">Desliza horizontalmente para consultar todas las columnas.</p>
-      <div aria-label="Tabla de horarios" className="agenda-table-scroll" role="region" tabIndex={0}>
-      <table className="agenda-table">
+      <div aria-label="Tabla de horarios" className="sivec-table-container sivec-table-container-flush agenda-table-scroll" role="region" tabIndex={0}>
+      <table className="sivec-table agenda-table">
         <thead>
           <tr>
             <th scope="col">Día</th>
