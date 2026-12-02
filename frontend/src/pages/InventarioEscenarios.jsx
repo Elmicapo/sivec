@@ -37,7 +37,7 @@ function agruparLocalidades(filas) {
       ? [escenario.comuna, escenario.barrio].filter(Boolean).join(' · ')
       : escenario.zona === 'RURAL'
         ? [escenario.corregimiento, escenario.localidad_rural].filter(Boolean).join(' · ')
-        : escenario.barrio || ''
+        : escenario.barrio || escenario.sector || ''
     if (!grupos.has(nombre)) grupos.set(nombre, [])
     grupos.get(nombre).push(escenario)
   }
@@ -60,10 +60,10 @@ function ListaEscenarios({ visibles, mapaDisponible, seleccion, setSeleccion, or
             <li key={escenario.id_escenario} className={seleccion === escenario.id_escenario ? 'sivec-map-item-selected' : ''}>
               {escenario.preliminar ? <strong>{escenario.nombre}</strong>
                 : <Link className="offer-text-link" to={`/escenarios/${escenario.id_escenario}`} state={{ origen }}>{escenario.nombre}</Link>}
-              <p className="text-sm">{[escenario.tipo, escenario.ubicacion, escenario.complejo].filter(Boolean).join(' · ')}</p>
+              <p className="text-sm">{[escenario.tipo, escenario.ubicacion, escenario.complejo].filter((dato, i, datos) => dato && datos.indexOf(dato) === i).join(' · ')}</p>
               <div className="flex flex-wrap items-center gap-2">
                 {escenario.preliminar
-                  ? <span className="sivec-status sivec-status-neutral">Pendiente de validación institucional</span>
+                  ? <span className="sivec-status sivec-status-neutral">{escenario.revisionAdicional ? 'Requiere verificación adicional' : 'Pendiente de validación institucional'}</span>
                   : <Semaforo estado={escenario.estado_semaforo} />}
                 {mapaDisponible && coordenadasValidas(escenario) ? <button type="button" className="offer-table-action"
                   aria-label={`Ubicar ${escenario.nombre} en el mapa`} aria-pressed={seleccion === escenario.id_escenario}
@@ -122,10 +122,13 @@ export function MapaPublico({ enInicio = false }) {
   }, [consulta])
   const enZona = useMemo(() => inventario.filter(escenario => !zona || territorioDe(escenario)[0] === zona), [inventario, zona])
   const divisiones = zona && zona !== 'SIN_ZONA' ? [...new Set(enZona.map(escenario => territorioDe(escenario)[1]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es')) : []
+  const termino = normalizarNombre(busqueda.trim())
   const enTerritorio = useMemo(() => enZona.filter(escenario =>
     (!territorio || territorioDe(escenario)[1] === territorio) &&
-    normalizarNombre(escenario.nombre).includes(normalizarNombre(busqueda.trim()))
-  ), [enZona, territorio, busqueda])
+    [escenario.nombre, escenario.barrio, escenario.comuna, escenario.corregimiento,
+      escenario.localidad_rural, escenario.sector, escenario.complejo, escenario.ubicacion]
+      .some(dato => normalizarNombre(dato).includes(termino))
+  ), [enZona, territorio, termino])
   const visibles = useMemo(() => enTerritorio.filter(escenario => !color || escenario.estado_semaforo === color), [enTerritorio, color])
   const mapaDisponible = consulta?.filas && !consulta.mapaNoDisponible
   const puntos = useMemo(() => mapaDisponible ? visibles.filter(coordenadasValidas) : [], [mapaDisponible, visibles])
@@ -151,7 +154,7 @@ export function MapaPublico({ enInicio = false }) {
           <button type="button" className="sivec-button sivec-button-secondary mt-3" onClick={() => { setConsulta(null); setReintento(valor => valor + 1) }}>Reintentar</button>
         </div>}
         <div className="sivec-map-territorio">
-          <label className="offer-field">Nombre del escenario
+          <label className="offer-field">Buscar por nombre o ubicación
             <input className="sivec-input" type="search" value={busqueda} maxLength={120}
               onChange={event => { setBusqueda(event.target.value); setSeleccion(null) }} />
           </label>
@@ -181,7 +184,7 @@ export function MapaPublico({ enInicio = false }) {
           ))}
         </div>
         <p className="text-sm" role="status">{visibles.length} de {total} registros · {totalPreliminar} preliminares · {puntos.length} con ubicación en el mapa</p>
-        <p className="text-sm">Las referencias preliminares proceden del inventario compartido y están pendientes de confirmación por el IMDER. En el listado se distinguen de los escenarios registrados en SIVEC.</p>
+        <p className="text-sm">El inventario preliminar se basa en el documento compartido, que cita el Plan de Desarrollo de Apartadó 2020–2023. Los registros adicionales requieren confirmar su ubicación, administración y posibles duplicidades con el IMDER.</p>
         <div className="sivec-map-layout">
           <section className="sivec-card sivec-map-panel" aria-labelledby="titulo-mapa">
             <h2 id="titulo-mapa" className="text-lg font-bold">Mapa de escenarios</h2>
