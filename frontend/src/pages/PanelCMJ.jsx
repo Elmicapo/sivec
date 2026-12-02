@@ -44,8 +44,10 @@ function SeccionCMJ({ titulo, consultar, vacio, rutaExportacion, filtros, contro
                 </div>
             </header>
             {controles && <div className="px-5 py-3">{controles(
-                rutaExportacion && <BotonExportar key={JSON.stringify(filtros)} ruta={rutaExportacion} filtros={filtros}
-                    disabled={!consulta.filas?.length || consulta.cargando} />
+                rutaExportacion && <div className="flex flex-wrap gap-2" key={JSON.stringify(filtros)}>
+                    {['csv', 'pdf'].map(formato => <BotonExportar key={formato} formato={formato}
+                        ruta={rutaExportacion} filtros={filtros} disabled={!consulta.filas?.length || consulta.cargando} />)}
+                </div>
             )}</div>}
             {consulta.cargando && <p className="offer-state m-4 text-sm" role="status">Cargando…</p>}
             {consulta.error && <p className="sivec-alert sivec-alert-error m-5" role="alert">{consulta.error}</p>}

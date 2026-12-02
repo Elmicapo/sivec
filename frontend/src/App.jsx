@@ -1,3 +1,4 @@
+import OfertaInstitucional from './pages/OfertaInstitucional';
 import MiPanel from './pages/MiPanel';
 import AdminEscenarios from './pages/AdminEscenarios';
 import { useSyncExternalStore } from 'react';
@@ -83,6 +84,7 @@ function App() {
         {/* Vistas Públicas */}
         <Route path="/" element={<Escenarios />} />
         <Route path="/mi-panel" element={<RutaProtegida volverAlPanel={false}><MiPanel /></RutaProtegida>} />
+        <Route path="/oferta" element={<OfertaInstitucional />} />
         <Route path="/agenda" element={<AgendaPublica />} />
         <Route path="/escenarios" element={<InventarioEscenarios />} />
         <Route path="/escenarios/:id" element={<DetalleEscenario />} />

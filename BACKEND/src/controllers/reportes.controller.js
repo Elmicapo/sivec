@@ -1,4 +1,4 @@
-const { leerBusqueda, filtrar, enviarCsv, responderVeeduria } = require('../utils/exportacion');
+const { leerBusqueda, filtrar, enviarCsv, enviarPdf, responderVeeduria } = require('../utils/exportacion');
 const db = require('../config/db');
 const { responderErrorInterno } = require('../utils/safeError');
 const { assertSchemaObjectsAvailable, SchemaNotReadyError } = require('../utils/schemaAvailability');
@@ -79,7 +79,7 @@ const crearReportesController = ({ database = db } = {}) => {
                    FROM v_historico_veedurias h
                    JOIN escenario e ON e.id_escenario = h.id_escenario`);
 
-            return responderVeeduria(req, res, data, 'historico');
+            return await responderVeeduria(req, res, data, 'historico');
         } catch (error) {
             if (responderErrorEsquema(res, error, 'historico_veedurias')) return;
             return responderErrorInterno(res, 'reportes.historico_veedurias', 'Error al consultar histórico de veedurías')(error);
@@ -96,6 +96,43 @@ const {
     historicoVeedurias
 } = crearReportesController();
 
+function tablasInforme(grupos) {
+    const totales = new Map();
+    for (const fila of grupos.escenarios) {
+        const estado = fila.estado_semaforo;
+        totales.set(estado, (totales.get(estado) || 0) + 1);
+    }
+    const porDisciplina = new Map();
+    for (const inscrito of grupos.inscritos) {
+        if (!porDisciplina.has(inscrito.id_disciplina)) {
+            porDisciplina.set(inscrito.id_disciplina, { nombre: inscrito.disciplina, personas: new Set() });
+        }
+        porDisciplina.get(inscrito.id_disciplina).personas.add(inscrito.id_persona);
+    }
+    return {
+        disciplinas: {
+            titulo: 'Disciplinas, actividad y participación',
+            columnas: ['Disciplina', 'Categoría', 'Horarios activos', 'Inscripciones activas', 'Cupo'],
+            filas: grupos.disciplinas.map(d => [d.nombre, d.categoria, d.horarios, d.inscripciones, d.cupo_maximo])
+        },
+        escenarios: {
+            titulo: 'Escenarios por semáforo',
+            columnas: ['Estado vigente', 'Escenario', 'Total del estado'],
+            filas: grupos.escenarios.map(e => [e.estado_semaforo, e.nombre, totales.get(e.estado_semaforo)])
+        },
+        entrenadores: {
+            titulo: 'Entrenadores activos',
+            columnas: ['Entrenador', 'Disciplinas vinculadas'],
+            filas: grupos.entrenadores.map(e => [e.nombre_completo, e.deportes || 'Sin disciplinas'])
+        },
+        inscritos: {
+            titulo: 'Deportistas por disciplina',
+            columnas: ['Disciplina', 'Deportistas únicos con inscripción activa'],
+            filas: [...porDisciplina.values()].map(({ nombre, personas }) => [nombre, personas.size])
+        }
+    };
+}
+
 const informeGeneral = async (req, res) => {
     const q = leerBusqueda(req, res);
     if (q === null) return;
@@ -106,7 +143,8 @@ const informeGeneral = async (req, res) => {
     try {
         const [[disciplinas], [escenarios], [entrenadores], [inscritos]] = await Promise.all([
             db.query(`SELECT d.id_disciplina, d.nombre, d.categoria, d.cupo_maximo,
-                             COUNT(i.id_inscripcion) AS inscripciones
+                             COUNT(i.id_inscripcion) AS inscripciones,
+                             (SELECT COUNT(*) FROM cronograma c WHERE c.id_disciplina = d.id_disciplina AND c.activo) AS horarios
                         FROM disciplina d LEFT JOIN inscripcion i ON i.id_disciplina = d.id_disciplina AND i.estado = 'ACTIVA'
                        WHERE d.estado = 'ACTIVA'
                        GROUP BY d.id_disciplina, d.nombre, d.categoria, d.cupo_maximo
@@ -120,20 +158,26 @@ const informeGeneral = async (req, res) => {
         ]);
         const grupos = {
             disciplinas: filtrar(disciplinas, q, ['nombre', 'categoria']),
-            escenarios: filtrar(escenarios, q, ['nombre', 'estado_semaforo']),
+            escenarios: filtrar(escenarios.map(e => ({
+                ...e, estado_semaforo: ['VERDE', 'AMARILLO', 'ROJO'].includes(e.estado_semaforo) ? e.estado_semaforo : 'Sin clasificación'
+            })), q, ['nombre', 'estado_semaforo']),
             entrenadores: filtrar(entrenadores, q, ['nombre_completo', 'deportes']),
             inscritos: filtrar(inscritos, q, ['disciplina', 'nombre_completo'])
         };
-        const data = seccion === 'todas' ? grupos : { [seccion]: grupos[seccion] };
-        if (req.formatoExportacion !== 'csv') return res.json({ success: true, data });
-
-        const filas = [
-            ...(data.disciplinas || []).map(d => ['Disciplina', d.nombre, d.categoria, d.inscripciones, d.cupo_maximo]),
-            ...(data.escenarios || []).map(e => ['Escenario', e.nombre, e.estado_semaforo, '', '']),
-            ...(data.entrenadores || []).map(e => ['Entrenador', e.nombre_completo, e.deportes, '', '']),
-            ...(data.inscritos || []).map(i => ['Inscripción activa', '', i.disciplina, 1, ''])
-        ];
-        return enviarCsv(res, 'informes', ['Sección', 'Nombre', 'Detalle', 'Inscripciones', 'Cupo'], filas);
+        const tablas = tablasInforme(grupos);
+        const seleccion = seccion === 'todas' ? tablas : { [seccion]: tablas[seccion] };
+        if (!req.formatoExportacion) {
+            const data = seccion === 'todas' ? grupos : { [seccion]: grupos[seccion] };
+            return res.json({ success: true, data, tablas: seleccion });
+        }
+        if (req.formatoExportacion === 'pdf') {
+            return await enviarPdf(res, 'informes', 'Informe general del programa',
+                `Búsqueda: ${req.query?.q || 'Todas'} · Sección: ${seccion}`, Object.values(seleccion));
+        }
+        if (seccion === 'todas') {
+            return res.status(400).json({ success: false, message: 'Selecciona una tabla para exportar en CSV.' });
+        }
+        return enviarCsv(res, `informes-${seccion}`, tablas[seccion].columnas, tablas[seccion].filas);
     } catch (error) {
         return responderErrorInterno(res, 'reportes.general', 'No se pudo consultar el informe general.')(error);
     }

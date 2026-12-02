@@ -38,8 +38,8 @@ export default function HistoricoReportes() {
           <h1>{esCmj ? 'Consultar reportes ciudadanos' : 'Histórico de reportes'}</h1>
         </header>
         {autorizado ? (
-          <HistoricoVeedurias key={q} consultar={consultar} controles={esCmj ? controles : undefined}
-            filtros={{ q }} rutaExportacion={esCmj ? ruta + '/exportar' : undefined}
+          <HistoricoVeedurias key={q} consultar={consultar} controles={controles}
+            filtros={{ q }} rutaExportacion={ruta + '/exportar'}
             abrir={esCmj ? setDetalle : undefined} />
         ) : (
           <section className="offer-filter-panel space-y-4">

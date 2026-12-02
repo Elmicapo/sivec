@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext'
 
 const seguimiento = ['/seguimiento', 'Seguimiento', 'Consulta un reporte con su código.']
 const reportar = ['/reportar', 'Reportar un escenario', 'Envía una observación ciudadana sobre su estado.']
-const agenda = ['/agenda', 'Agenda pública', 'Consulta horarios por disciplina, escenario o entrenador.']
+const agenda = ['/agenda?desde=panel', 'Agenda pública', 'Consulta horarios por disciplina, escenario o entrenador.']
 const historico = ['/historico-reportes', 'Histórico de veeduría', 'Consulta reportes y decisiones registradas.']
 
 const PANELES = {
@@ -14,7 +14,7 @@ const PANELES = {
         ['/admin/escenarios', 'Escenarios', 'Busca, registra y actualiza escenarios.'],
         ['/admin', 'Administrar oferta', 'Gestiona disciplinas, cupos y disponibilidad.'],
         ['/cronogramas', 'Cronogramas', 'Organiza los horarios de la oferta.'],
-        ['/#home-offer-title', 'Oferta municipal', 'Consulta la oferta deportiva y cultural publicada.'],
+        ['/oferta?desde=panel', 'Oferta institucional', 'Consulta la oferta deportiva y cultural publicada.'],
         ['/disciplinas', 'Disciplinas', 'Explora el catálogo completo.']
       ]],
       ['Gestión y seguimiento', [
@@ -52,7 +52,7 @@ const PANELES = {
     grupos: [
       ['Mi actividad', [
         ['/deportista', 'Mi historial', 'Consulta tus inscripciones.'],
-        ['/agenda?deportista=mi-agenda', 'Mi agenda', 'Consulta los horarios de tus inscripciones activas.'],
+        ['/agenda?deportista=mi-agenda&desde=panel', 'Mi agenda', 'Consulta los horarios de tus inscripciones activas.'],
         ['/disciplinas', 'Disciplinas', 'Explora la oferta e inscríbete.'],
         ['/entrenadores', 'Entrenadores', 'Busca profesores y consulta sus horarios.']
       ]],
@@ -66,7 +66,7 @@ export default function MiPanel() {
   const panel = PANELES[usuario?.rol]
   return (
     <main className="offer-page">
-      <div className="offer-container space-y-6">
+      <div className="offer-container sivec-panel-shell space-y-6">
         <header className="offer-page-heading">
           <Link className="sivec-button sivec-button-secondary mb-3" to="/">← Volver a Inicio</Link>
           <h1>Mi panel</h1>

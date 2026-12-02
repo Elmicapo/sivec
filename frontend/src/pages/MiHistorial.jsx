@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { miHistorial } from '../services/disciplinasService'
@@ -60,7 +61,12 @@ export default function MiHistorial() {
               <tbody>
                 {historial.map((h, i) => (
                   <tr key={`${h.disciplina}-${h.fecha_inscripcion}-${i}`}>
-                    <td className="agenda-day">{h.disciplina}</td>
+                    <td className="agenda-day">{h.disciplina}
+                      {h.estado === 'ACTIVA' && <div><Link className="offer-text-link"
+                        to={`/agenda?${new URLSearchParams({ deportista: 'mi-agenda', disciplina: h.disciplina, desde: 'panel' })}`}>
+                        Ver agenda de {h.disciplina}
+                      </Link></div>}
+                    </td>
                     <td>{h.fecha_inscripcion}</td>
                     <td><span className="offer-history-status">{h.estado}</span></td>
                   </tr>

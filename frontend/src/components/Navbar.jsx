@@ -7,8 +7,7 @@ const ACCESOS_PUBLICOS = [
   ['/agenda', 'Cronograma'],
   ['/disciplinas', 'Disciplinas'],
   ['/reportar', 'Reporte ciudadano'],
-  ['/seguimiento', 'Seguimiento'],
-  ['/#home-offer-title', 'Oferta municipal']
+  ['/seguimiento', 'Seguimiento']
 ]
 
 export default function Navbar() {

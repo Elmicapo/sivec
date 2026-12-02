@@ -1,3 +1,4 @@
+import RegresoPanel from '../components/RegresoPanel'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { getEscenarios, getMapaEscenarios } from '../services/veeduriaService'
@@ -24,7 +25,23 @@ function territorioDe(escenario) {
   return ['SIN_ZONA', null]
 }
 
-const ZONAS = { URBANA: 'Zona urbana', RURAL: 'Zona rural', SIN_ZONA: 'Sin zona registrada' }
+const ZONAS = { URBANA: 'Zona urbana', RURAL: 'Zona rural', SIN_ZONA: 'Sin territorio asignado' }
+
+const normalizarNombre = valor => (valor || '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+
+function agruparLocalidades(filas) {
+  const grupos = new Map()
+  for (const escenario of filas) {
+    const nombre = escenario.zona === 'URBANA'
+      ? [escenario.comuna, escenario.barrio].filter(Boolean).join(' · ')
+      : escenario.zona === 'RURAL'
+        ? [escenario.corregimiento, escenario.localidad_rural].filter(Boolean).join(' · ')
+        : ''
+    if (!grupos.has(nombre)) grupos.set(nombre, [])
+    grupos.get(nombre).push(escenario)
+  }
+  return [...grupos].sort(([a], [b]) => a.localeCompare(b, 'es'))
+}
 
 function ListaEscenarios({ visibles, mapaDisponible, seleccion, setSeleccion, origen }) {
   const grupos = Object.entries(ZONAS).map(([id, titulo]) => ({
@@ -36,7 +53,9 @@ function ListaEscenarios({ visibles, mapaDisponible, seleccion, setSeleccion, or
       {grupos.filter(grupo => grupo.filas.length).map(grupo => (
         <section key={grupo.id} className="sivec-map-zone">
           <h3>{grupo.titulo} <span>{grupo.filas.length}</span></h3>
-          <ul>{grupo.filas.map(escenario => (
+          {agruparLocalidades(grupo.filas).map(([nombre, filas]) => <div key={nombre}>
+            {nombre && <h4 className="px-3 py-2 text-xs font-bold">{nombre}</h4>}
+            <ul>{filas.map(escenario => (
             <li key={escenario.id_escenario} className={seleccion === escenario.id_escenario ? 'sivec-map-item-selected' : ''}>
               <Link className="offer-text-link" to={`/escenarios/${escenario.id_escenario}`} state={{ origen }}>{escenario.nombre}</Link>
               <p className="text-sm">{[escenario.tipo, escenario.ubicacion].filter(Boolean).join(' · ')}</p>
@@ -52,6 +71,7 @@ function ListaEscenarios({ visibles, mapaDisponible, seleccion, setSeleccion, or
               </div>
             </li>
           ))}</ul>
+          </div>)}
         </section>
       ))}
     </div>
@@ -61,6 +81,7 @@ function ListaEscenarios({ visibles, mapaDisponible, seleccion, setSeleccion, or
 export function MapaPublico({ enInicio = false }) {
   const [parametros] = useSearchParams()
   const [mostrarCalles, setMostrarCalles] = useState(false)
+  const [busqueda, setBusqueda] = useState(() => parametros.get('q') || '')
   const [consulta, setConsulta] = useState(null)
   const [reintento, setReintento] = useState(0)
   const [color, setColor] = useState(() => FILTROS.find(([id]) => id === parametros.get('estado'))?.[0] || '')
@@ -89,13 +110,16 @@ export function MapaPublico({ enInicio = false }) {
 
   const enZona = useMemo(() => (consulta?.filas || []).filter(escenario => !zona || territorioDe(escenario)[0] === zona), [consulta, zona])
   const divisiones = zona && zona !== 'SIN_ZONA' ? [...new Set(enZona.map(escenario => territorioDe(escenario)[1]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es')) : []
-  const enTerritorio = useMemo(() => enZona.filter(escenario => !territorio || territorioDe(escenario)[1] === territorio), [enZona, territorio])
+  const enTerritorio = useMemo(() => enZona.filter(escenario =>
+    (!territorio || territorioDe(escenario)[1] === territorio) &&
+    normalizarNombre(escenario.nombre).includes(normalizarNombre(busqueda.trim()))
+  ), [enZona, territorio, busqueda])
   const visibles = useMemo(() => enTerritorio.filter(escenario => !color || escenario.estado_semaforo === color), [enTerritorio, color])
   const mapaDisponible = consulta?.filas && !consulta.mapaNoDisponible
   const puntos = useMemo(() => mapaDisponible ? visibles.filter(coordenadasValidas) : [], [mapaDisponible, visibles])
-  const seleccionado = puntos.find(escenario => escenario.id_escenario === seleccion)
+  const seleccionado = visibles.find(escenario => escenario.id_escenario === seleccion)
   const total = enTerritorio.length
-  const filtrosRegreso = new URLSearchParams(Object.entries({ estado: color, zona, territorio }).filter(([, valor]) => valor))
+  const filtrosRegreso = new URLSearchParams(Object.entries({ estado: color, zona, territorio, q: busqueda }).filter(([, valor]) => valor))
   const origen = { pathname: enInicio ? '/' : '/escenarios', search: filtrosRegreso.toString(), hash: '#mapa-escenarios' }
   const Encabezado = enInicio ? 'h2' : 'h1'
 
@@ -115,6 +139,10 @@ export function MapaPublico({ enInicio = false }) {
         </div>}
         {consulta?.filas && <>
           <div className="sivec-map-territorio">
+            <label className="offer-field">Nombre del escenario
+              <input className="sivec-input" type="search" value={busqueda} maxLength={120}
+                onChange={event => { setBusqueda(event.target.value); setSeleccion(null) }} />
+            </label>
             <label className="offer-field">Zona
               <select className="sivec-input" aria-label="Zona" value={zona} onChange={event => {
                 setZona(event.target.value); setTerritorio(''); setSeleccion(null)
@@ -179,5 +207,5 @@ export function MapaPublico({ enInicio = false }) {
 }
 
 export default function InventarioEscenarios() {
-  return <main className="offer-page"><MapaPublico /></main>
+  return <main className="offer-page"><div className="offer-container"><RegresoPanel /></div><MapaPublico /></main>
 }

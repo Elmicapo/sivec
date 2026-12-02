@@ -16,7 +16,12 @@ export default function AgendaPublica() {
   const { usuario } = useAuth()
   const { state } = useLocation()
   const idEscenario = params.get('id_escenario')
-  const regresar = /^\d+$/.test(idEscenario || '') ? `/escenarios/${idEscenario}` : '/#home-offer-title'
+  const desdePanel = params.get('desde') === 'panel' || params.get('deportista') === 'mi-agenda'
+  const volverPanel = Boolean(usuario) && (desdePanel || !idEscenario && params.get('desde') !== 'oferta')
+  const regresar = volverPanel ? '/mi-panel' : /^\d+$/.test(idEscenario || '') ? `/escenarios/${idEscenario}` : '/oferta'
+  const textoRegreso = volverPanel
+    ? (usuario.rol === 'CMJ' ? 'Regresar al panel del CMJ' : 'Regresar a mi panel')
+    : regresar.startsWith('/escenarios/') ? 'Volver a la ficha del escenario' : 'Volver a Oferta institucional'
   const solicitante = params.get('deportista')
   const idDeportista = usuario?.rol === 'ADMINISTRATIVO' && solicitante ? solicitante : null
   const miAgenda = usuario?.rol === 'DEPORTISTA' && solicitante === 'mi-agenda'
@@ -37,22 +42,24 @@ export default function AgendaPublica() {
   }, [consultaPrivada, idDeportista, vista])
 
   const filas = resultado.filas || []
-  const visibles = filas.filter(fila => filtros.every(([campo]) => !params.get(campo) || String(fila[campo]) === params.get(campo)))
+  const disciplinaPropia = miAgenda && params.get('disciplina')
+  const visibles = filas.filter(fila => (!disciplinaPropia || fila.disciplina === disciplinaPropia) && filtros.every(([campo]) => !params.get(campo) || String(fila[campo]) === params.get(campo)))
 
   return (
     <main className="offer-page">
       <div className="offer-container space-y-6">
         <header className="offer-page-heading">
           <Link className="sivec-button sivec-button-secondary mb-3" to={regresar} state={regresar.startsWith('/escenarios/') ? { origen: state?.origen } : undefined}>
-            ← {regresar.startsWith('/escenarios/') ? 'Volver a la ficha del escenario' : 'Volver a Oferta municipal'}
+            ← {textoRegreso}
           </Link>
-          <h1>Agenda pública</h1>
+          <h1>{miAgenda ? 'Mi agenda' : 'Agenda pública'}</h1>
+          {disciplinaPropia && <p>Disciplina: {disciplinaPropia}</p>}
         </header>
         {usuario?.rol === 'DEPORTISTA' && <label className="flex items-center gap-2">
           <input type="checkbox" checked={miAgenda} onChange={event => {
             const siguientes = new URLSearchParams(params)
             if (event.target.checked) siguientes.set('deportista', 'mi-agenda')
-            else siguientes.delete('deportista')
+            else { siguientes.delete('deportista'); siguientes.delete('disciplina') }
             setParams(siguientes, { replace: true })
           }} />
           Solo mis inscripciones activas
@@ -67,6 +74,7 @@ export default function AgendaPublica() {
                 {etiqueta}
                 <select value={seleccionado} disabled={resultado.cargando} onChange={event => {
                   const siguientes = new URLSearchParams(params)
+                  if (campo === 'id_disciplina') siguientes.delete('disciplina')
                   if (event.target.value) siguientes.set(campo, event.target.value)
                   else siguientes.delete(campo)
                   setParams(siguientes, { replace: true })

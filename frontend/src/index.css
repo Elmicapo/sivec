@@ -5674,3 +5674,30 @@ body.auth-modal-open {
   .sivec-nav-bar .site-nav-login { padding-inline: .4rem; }
   .sivec-nav-bar .site-nav-login { white-space: nowrap; }
 }
+
+.sivec-panel-shell {
+  padding: clamp(1rem, 4vw, 2.5rem);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  animation: sivec-panel-entry 180ms ease-out;
+}
+
+.sivec-panel-shell .sivec-panel-link {
+  transition: background var(--transition-ui), border-color var(--transition-ui), transform var(--transition-ui);
+}
+
+.sivec-panel-shell .sivec-panel-link:hover {
+  transform: translateY(-2px);
+}
+
+@keyframes sivec-panel-entry {
+  from { opacity: .7; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sivec-panel-shell { animation: none; }
+  .sivec-panel-shell .sivec-panel-link { transition: none; transform: none; }
+}

@@ -1,3 +1,4 @@
+import RegresoPanel from '../components/RegresoPanel'
 import { useState } from 'react';
 import { consultarSeguimiento } from '../services/veeduriaService';
 
@@ -38,6 +39,7 @@ export default function SeguimientoVeeduria() {
         <main className="offer-page">
             <div className="offer-container offer-container-narrow">
                 <header className="offer-page-heading">
+                    <RegresoPanel />
                     <h1>Consultar reporte ciudadano</h1>
                     <p>Usa el código que recibiste al enviar tu reporte para conocer su estado.</p>
                 </header>

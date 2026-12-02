@@ -149,7 +149,7 @@ const crearSolicitudEscenario = async (req, res) => {
 const obtenerSolicitudesEscenarioPendientes = async (req, res) => {
     try {
         const data = await service.obtenerSolicitudesEscenarioPendientes();
-        return responderVeeduria(req, res, data, 'propuestas');
+        return await responderVeeduria(req, res, data, 'propuestas');
     } catch (error) {
         return responderError(res, error, 'consultar propuestas de escenario');
     }
@@ -180,7 +180,7 @@ const resolverSolicitudEscenario = async (req, res) => {
 const obtenerReportesPendientes = async (req, res) => {
     try {
         const data = await service.obtenerPendientes();
-        return responderVeeduria(req, res, data, 'pendientes');
+        return await responderVeeduria(req, res, data, 'pendientes');
     } catch (error) {
         return responderError(res, error, 'consultar pendientes');
     }
@@ -189,7 +189,7 @@ const obtenerReportesPendientes = async (req, res) => {
 const obtenerReportesPendientesOficializacion = async (req, res) => {
     try {
         const data = await service.obtenerPendientesOficializacion();
-        return responderVeeduria(req, res, data, 'oficializacion');
+        return await responderVeeduria(req, res, data, 'oficializacion');
     } catch (error) {
         return responderError(res, error, 'consultar pendientes de oficialización');
     }

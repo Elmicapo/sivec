@@ -1,3 +1,4 @@
+import RegresoPanel from '../components/RegresoPanel'
 import { useEffect, useRef, useState } from 'react'
 import useActualizarLista from '../hooks/useActualizarLista'
 import { Link } from 'react-router-dom'
@@ -96,7 +97,7 @@ export default function Disciplinas() {
     <main className="offer-page">
       <div className="offer-container">
         <header className="offer-page-heading">
-          <Link className="sivec-button sivec-button-secondary mb-3" to="/#home-offer-title">← Volver a Oferta municipal</Link>
+          <RegresoPanel alternativa="/oferta" etiqueta="Volver a Oferta institucional" />
           <span className="offer-eyebrow">SIVEC / Oferta comunitaria</span>
           <h1>Disciplinas deportivas y culturales</h1>
           <p>Encuentra actividades disponibles, consulta los cupos y explora dónde se practican.</p>

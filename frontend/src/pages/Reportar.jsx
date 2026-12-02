@@ -1,3 +1,4 @@
+import RegresoPanel from '../components/RegresoPanel'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { crearReporte, crearSolicitudEscenario, getEscenarios } from '../services/veeduriaService'
 import { getDisciplinasActivas } from '../services/deportesService'
@@ -570,6 +571,7 @@ export default function Reportar() {
             <span className="h-2 w-2 rounded-full bg-cyan-300" />
             Veeduría ciudadana
           </div>
+          <RegresoPanel />
           <h1 className="text-3xl font-black tracking-tight text-white sm:text-4xl">Reporta el estado de un escenario</h1>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300 sm:text-base">
             Comparte una observación para que el CMJ la revise. Recibir un reporte o validarlo no cambia el semáforo oficial; su actualización requiere una acción independiente.
