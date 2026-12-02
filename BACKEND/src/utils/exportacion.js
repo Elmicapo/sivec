@@ -40,18 +40,21 @@ function enviarCsv(res, modulo, columnas, filas) {
     res.set('Content-Type', 'text/csv; charset=utf-8');
     res.set('Content-Disposition', `attachment; filename="sivec-${modulo}-${fecha}.csv"`);
     res.set('Cache-Control', 'no-store');
-    return res.send('\uFEFF' + [columnas, ...filas].map(fila => fila.map(celdaCsv).join(',')).join('\r\n'));
+    res.set('Access-Control-Expose-Headers', 'Content-Disposition');
+    return res.send('\uFEFF' + [columnas, ...filas].map(fila => fila.map(celdaCsv).join(';')).join('\r\n'));
 }
 
 async function enviarPdf(res, modulo, titulo, filtros, tablas) {
     if (!tablas.some(tabla => tabla.filas.length)) {
         return res.status(404).json({ success: false, message: 'No hay resultados para exportar.' });
     }
-    const archivo = await generarPdf(titulo, filtros, tablas);
-    const fecha = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Bogota' }).format(new Date());
+    const generacion = new Date();
+    const archivo = await generarPdf(titulo, filtros, tablas, generacion);
+    const fecha = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Bogota' }).format(generacion);
     res.set('Content-Type', 'application/pdf');
     res.set('Content-Disposition', `attachment; filename="sivec-${modulo}-${fecha}.pdf"`);
     res.set('Cache-Control', 'no-store');
+    res.set('Access-Control-Expose-Headers', 'Content-Disposition');
     return res.send(archivo);
 }
 
@@ -72,15 +75,28 @@ function responderVeeduria(req, res, filas, bandeja) {
     const datos = incluyeEstado ? enZona : filtrar(enZona, q, campos);
     if (!req.formatoExportacion) return res.json({ success: true, data: datos });
 
-    const columnas = ['Referencia', 'Escenario', 'Tipo o estado propuesto', 'Estado del trámite', 'Zona', 'Fecha'];
+    const nombres = {
+        historico: 'Histórico de reportes',
+        pendientes: 'Reportes pendientes de revisión',
+        oficializacion: 'Reportes pendientes de oficialización',
+        propuestas: 'Propuestas de nuevos escenarios'
+    };
+    const columnas = [propuesta ? 'N.º de solicitud' : 'N.º de reporte', 'Escenario',
+        propuesta ? 'Tipo de escenario' : 'Estado propuesto', 'Estado del trámite', 'Zona',
+        propuesta ? 'Fecha de solicitud' : 'Fecha del reporte'];
     const registros = datos.map(fila => propuesta
         ? [fila.id_solicitud_escenario, fila.nombre_escenario, fila.tipo_escenario, estados[bandeja], fila.zona, fila.fecha_solicitud]
         : [fila.id_reporte, fila.escenario, fila.estado_propuesto, fila.estado_reporte || estados[bandeja], fila.zona, fila.fecha_reporte]);
-    const titulo = bandeja === 'historico' ? 'Histórico de reportes' : 'Veeduría ciudadana';
+    const historico = bandeja === 'historico';
+    const modulo = historico ? 'historico-reportes' : `veeduria-${bandeja}`;
+    const titulo = historico ? nombres.historico : 'Veeduría ciudadana del CMJ';
+    const zonas = { URBANA: 'Urbana', RURAL: 'Rural', SIN_ZONA: 'Sin territorio asignado' };
+    const filtros = `Filtros aplicados · Búsqueda: ${req.query?.q?.trim() || 'Todas'} · Zona: ${zonas[zona] || 'Todas'}`;
     return req.formatoExportacion === 'pdf'
-        ? enviarPdf(res, `veeduria-${bandeja}`, titulo, `Búsqueda: ${req.query?.q || 'Todas'} · Zona: ${zona || 'Todas'}`,
-            [{ titulo: bandeja, columnas, filas: registros }])
-        : enviarCsv(res, `veeduria-${bandeja}`, columnas, registros);
+        ? enviarPdf(res, modulo, titulo, filtros,
+            [{ titulo: historico ? 'Reportes ciudadanos' : nombres[bandeja],
+                columnas, filas: registros, proporciones: [11, 30, 14, 15, 13, 17] }])
+        : enviarCsv(res, modulo, columnas, registros);
 }
 
 module.exports = { marcarExportacion, leerBusqueda, filtrar, enviarCsv, enviarPdf, responderVeeduria };

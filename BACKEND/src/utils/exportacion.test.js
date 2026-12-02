@@ -24,7 +24,9 @@ test('consulta y CSV comparten la búsqueda, el CSV escapa fórmulas y omite dat
     responderVeeduria({ query: { q: 'area' } }, lista, filas, 'pendientes');
     responderVeeduria({ query: { q: 'area' }, formatoExportacion: 'csv' }, csv, filas, 'pendientes');
     assert.deepEqual(lista.cuerpo.data.map(f => f.id_reporte), [1]);
-    assert.match(csv.cuerpo, /"1","'  =ÁREA\(""norte""\)"/u);
+    assert.match(csv.cuerpo, /"1";"'  =ÁREA\(""norte""\)"/u);
+    assert.equal(Buffer.from(csv.cuerpo).subarray(0, 3).toString('hex'), 'efbbbf');
+    assert.match(csv.cuerpo, /N.º de reporte";"Escenario/);
     assert.doesNotMatch(csv.cuerpo, /Privado|Cancha sur/);
     assert.match(csv.headers['Content-Disposition'], /sivec-veeduria-pendientes-\d{4}-\d\d-\d\d\.csv/);
 });

@@ -113,21 +113,25 @@ function tablasInforme(grupos) {
         disciplinas: {
             titulo: 'Disciplinas, actividad y participación',
             columnas: ['Disciplina', 'Categoría', 'Horarios activos', 'Inscripciones activas', 'Cupo'],
+            proporciones: [32, 18, 16, 21, 13],
             filas: grupos.disciplinas.map(d => [d.nombre, d.categoria, d.horarios, d.inscripciones, d.cupo_maximo])
         },
         escenarios: {
             titulo: 'Escenarios por semáforo',
             columnas: ['Estado vigente', 'Escenario', 'Total del estado'],
+            proporciones: [23, 58, 19],
             filas: grupos.escenarios.map(e => [e.estado_semaforo, e.nombre, totales.get(e.estado_semaforo)])
         },
         entrenadores: {
             titulo: 'Entrenadores activos',
             columnas: ['Entrenador', 'Disciplinas vinculadas'],
+            proporciones: [32, 68],
             filas: grupos.entrenadores.map(e => [e.nombre_completo, e.deportes || 'Sin disciplinas'])
         },
         inscritos: {
             titulo: 'Deportistas por disciplina',
             columnas: ['Disciplina', 'Deportistas únicos con inscripción activa'],
+            proporciones: [67, 33],
             filas: [...porDisciplina.values()].map(({ nombre, personas }) => [nombre, personas.size])
         }
     };
@@ -171,13 +175,13 @@ const informeGeneral = async (req, res) => {
             return res.json({ success: true, data, tablas: seleccion });
         }
         if (req.formatoExportacion === 'pdf') {
-            return await enviarPdf(res, 'informes', 'Informe general del programa',
-                `Búsqueda: ${req.query?.q || 'Todas'} · Sección: ${seccion}`, Object.values(seleccion));
+            return await enviarPdf(res, 'informe-general', 'Informe general del programa',
+                `Filtros aplicados · Búsqueda: ${req.query?.q?.trim() || 'Todas'} · Sección: ${tablas[seccion]?.titulo || 'Todas'}`, Object.values(seleccion));
         }
         if (seccion === 'todas') {
             return res.status(400).json({ success: false, message: 'Selecciona una tabla para exportar en CSV.' });
         }
-        return enviarCsv(res, `informes-${seccion}`, tablas[seccion].columnas, tablas[seccion].filas);
+        return enviarCsv(res, `informe-general-${seccion}`, tablas[seccion].columnas, tablas[seccion].filas);
     } catch (error) {
         return responderErrorInterno(res, 'reportes.general', 'No se pudo consultar el informe general.')(error);
     }
