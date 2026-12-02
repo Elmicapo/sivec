@@ -5702,79 +5702,149 @@ body.auth-modal-open {
   .sivec-panel-shell .sivec-panel-link { transition: none; transform: none; }
 }
 
-.sivec-territory-diagram {
-  display: grid;
-  gap: 1.15rem;
+
+.sivec-visit-module,
+.home-page > .sivec-visit-module {
   padding: clamp(1rem, 3vw, 2rem);
-  border: 1px solid #31474a;
-  border-radius: 1rem;
-  background-color: #0b171e;
-  background-image: linear-gradient(#a0c1bd12 1px, transparent 1px),
-    linear-gradient(90deg, #a0c1bd12 1px, transparent 1px);
-  background-size: 30px 30px;
-  color: #eff7f3;
+  border-radius: var(--radius-lg);
+  background: #091a16;
+  color: #e5efea;
 }
 
-.sivec-territory-section h3 {
-  margin-bottom: .65rem;
-  font-size: .8rem;
-  font-weight: 700;
-  letter-spacing: .07em;
-  text-transform: uppercase;
-  color: #aecbc1;
+.sivec-visit-module .offer-page-heading h1 {
+  color: #f4faf6;
 }
 
-.sivec-territory-grid {
+.sivec-visit-module .sivec-card {
+  background: #102820;
+  border-color: #2d4b40;
+}
+
+.sivec-visit-module .sivec-map-layout {
+  gap: .7rem;
+}
+
+.sivec-visit-map {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .55rem;
+  justify-items: center;
+  gap: 1rem;
+  min-width: 0;
+  padding: clamp(.7rem, 2vw, 1.4rem);
+  color: #e5efea;
+  background-color: #091a16;
+  background-image: linear-gradient(#80aa9919 1px, transparent 1px),
+    linear-gradient(90deg, #80aa9919 1px, transparent 1px);
+  background-size: 48px 48px;
+  border: 1px solid #2d4b40;
+  border-radius: .85rem;
 }
 
-.sivec-territory-cell,
-.sivec-territory-extra {
-  border: 1px solid #476965;
-  border-radius: .65rem;
-  background: #142c31;
-  color: #eff7f3;
-  text-align: left;
+.sivec-visit-shapes {
+  position: relative;
+  width: min(100%, 35rem);
+  aspect-ratio: 580 / 575;
 }
 
-.sivec-territory-cell {
+.sivec-visit-shapes svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sivec-visit-shapes polygon {
+  cursor: pointer;
+  stroke-width: 2.5px;
+  stroke-opacity: .65;
+  fill-opacity: .13;
+}
+
+.sivec-visit-shapes polygon:hover,
+.sivec-visit-shapes polygon.is-selected {
+  fill-opacity: .37;
+  stroke-opacity: 1;
+}
+
+.sivec-visit-map-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--comuna-color);
+  border-radius: .55rem;
+  padding: .35rem .55rem;
+  background: #173f35;
+  color: #f2faf5;
+  white-space: nowrap;
+  font: 650 .82rem ui-monospace, monospace;
+}
+
+.sivec-visit-map-label span {
+  margin-left: .15rem;
+  color: #c0dfd0;
+}
+
+.sivec-visit-map-label[aria-pressed='true'],
+.sivec-visit-map-territorios button[aria-pressed='true'] {
+  background: #34745c;
+  border-color: #a7cdb8;
+}
+
+.sivec-visit-map button:focus-visible {
+  outline: 2px solid #effaf3;
+  outline-offset: 3px;
+}
+
+.sivec-visit-legend,
+.sivec-visit-map-territorios {
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: .55rem;
-  min-height: 5rem;
-  padding: .7rem .85rem;
-  font-size: .85rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem;
+  font-size: .75rem;
 }
 
-.sivec-territory-cell strong {
-  font-size: 1.3rem;
-  color: #b9ded0;
+.sivec-visit-legend {
+  list-style: none;
+  padding: .6rem .75rem;
+  border: 1px solid #35584b;
+  border-radius: .75rem;
+  background: #123228;
 }
 
-.sivec-territory-extra {
-  justify-self: start;
-  margin-top: .65rem;
-  padding: .45rem .7rem;
-  font-size: .8rem;
+.sivec-visit-legend li {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
 }
 
-.sivec-territory-cell:hover,
-.sivec-territory-extra:hover,
-.sivec-territory-diagram button[aria-pressed='true'] {
-  border-color: #a2d3be;
-  background: #245c4b;
+.sivec-visit-map-territorios button {
+  background: #123228;
+  color: #eaf4ee;
+  padding: .35rem .65rem;
+  border: 1px solid #416859;
+  border-radius: .45rem;
 }
 
-.sivec-territory-diagram button:focus-visible {
-  outline: 2px solid #f0fff7;
-  outline-offset: 2px;
+.sivec-visit-map-territorios strong {
+  color: #bce0ce;
 }
 
-@media (min-width: 1100px) {
-  .sivec-territory-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+@media (min-width: 1150px) {
+  .sivec-visit-module .sivec-map-layout {
+    grid-template-columns: minmax(15rem, 22%) minmax(0, 1fr);
+  }
+
+  .sivec-visit-map {
+    padding-right: 11rem;
+  }
+
+  .sivec-visit-legend {
+    position: absolute;
+    right: .75rem;
+    top: .75rem;
+    display: grid;
+  }
+
+  .sivec-visit-map-territorios {
+    grid-column: 1;
   }
 }

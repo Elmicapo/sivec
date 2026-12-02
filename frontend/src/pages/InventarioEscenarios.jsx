@@ -3,14 +3,14 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { getEscenarios, getMapaEscenarios } from '../services/veeduriaService'
 import Semaforo from '../components/Semaforo'
-import inventarioPreliminar from '../data/inventarioPreliminarApartado.json'
+import inventarioVisitas from '../data/inventarioVisitasApartado.json'
 
 import { COMUNAS, CORREGIMIENTOS } from '../data/territoriosApartado'
 const FILTROS = [
   ['', 'Todos'],
   ['VERDE', 'Buen estado'],
-  ['AMARILLO', 'En mantenimiento'],
-  ['ROJO', 'Deteriorado']
+  ['AMARILLO', 'Mantenimiento / Regular'],
+  ['ROJO', 'Deteriorado / Malo']
 ]
 
 const ZONAS = { URBANA: 'Zona urbana', RURAL: 'Zona rural', SIN_ZONA: 'Sin territorio asignado' }
@@ -43,32 +43,55 @@ function territorioDe(escenario) {
   return ['SIN_ZONA', null]
 }
 
+const FIGURAS_COMUNAS = [
+  { puntos: '210,205 377,205 398,359 294,388 196,374', centro: [299, 298], color: '#67aa90' },
+  { puntos: '43,192 71,65 163,31 287,17 384,46 469,89 520,157 444,205 119,205', centro: [278, 116], color: '#88b89f' },
+  { puntos: '196,374 294,388 398,359 473,440 418,510 305,552 208,531 111,483', centro: [292, 457], color: '#62a99e' },
+  { puntos: '377,205 444,205 520,157 500,260 549,345 492,434 473,440 398,359', centro: [470, 318], color: '#a1b991' }
+]
+const ESTADOS_VISITA = { Bueno: 'VERDE', Regular: 'AMARILLO', Malo: 'ROJO' }
+const estadoParaFiltrar = fila => fila.estado_semaforo || ESTADOS_VISITA[fila.estadoVisita]
+
 function EsquemaTerritorial({ registros, zona, territorio, elegir }) {
+  const cantidad = (zonaId, nombre) => registros.filter(fila =>
+    fila.zona === zonaId && territorioDe(fila)[1] === nombre).length
   return (
-    <div className="sivec-territory-diagram">
-      {[
-        ['URBANA', nombresComunas, SIN_COMUNA],
-        ['RURAL', nombresCorregimientos, SIN_CORREGIMIENTO]
-      ].map(([zonaId, nombres, porConfirmar]) => (
-        <section key={zonaId} className="sivec-territory-section" aria-label={ZONAS[zonaId]}>
-          <h3>{ZONAS[zonaId]}</h3>
-          <div className="sivec-territory-grid">
-            {nombres.map(nombre => {
-              const cantidad = registros.filter(fila => fila.zona === zonaId && territorioDe(fila)[1] === nombre).length
-              return <button type="button" key={nombre} className="sivec-territory-cell"
-                aria-pressed={zona === zonaId && territorio === nombre} onClick={() => elegir(zonaId, nombre)}>
-                <span>{nombre.replace(': ', ' · ')}</span><strong>{cantidad}</strong>
-              </button>
-            })}
-          </div>
-          {registros.some(fila => fila.zona === zonaId && territorioDe(fila)[1] === porConfirmar) &&
-            <button type="button" className="sivec-territory-extra" aria-pressed={zona === zonaId && territorio === porConfirmar}
-              onClick={() => elegir(zonaId, porConfirmar)}>{porConfirmar}</button>}
-        </section>
-      ))}
-      {registros.some(fila => territorioDe(fila)[0] === 'SIN_ZONA') &&
-        <button type="button" className="sivec-territory-extra" aria-pressed={zona === 'SIN_ZONA'}
-          onClick={() => elegir('SIN_ZONA', '')}>Sin territorio asignado</button>}
+    <div className="sivec-visit-map">
+      <ul className="sivec-visit-legend" aria-label="Leyenda del semáforo">
+        {FILTROS.slice(1).map(([estado, nombre]) => (
+          <li key={estado}><span aria-hidden="true" className={`sivec-map-dot sivec-map-pin-${estado.toLowerCase()}`} />{nombre}</li>
+        ))}
+      </ul>
+      <div className="sivec-visit-shapes" aria-label="Comunas de Apartadó">
+        <svg viewBox="0 0 580 575" aria-hidden="true">
+          <path d="M43 192 22 288 43 383 111 483 208 531 305 552 418 510 492 434"
+            fill="none" stroke="#9bb6ab" strokeOpacity=".36" strokeWidth="3" strokeDasharray="12 11" />
+          {FIGURAS_COMUNAS.map(({ puntos, color }, i) => (
+            <polygon key={puntos} points={puntos} fill={color} stroke={color}
+              className={zona === 'URBANA' && territorio === nombresComunas[i] ? 'is-selected' : undefined}
+              onClick={() => elegir('URBANA', nombresComunas[i])} />
+          ))}
+        </svg>
+        {FIGURAS_COMUNAS.map(({ centro: [x, y], color }, i) => (
+          <button key={nombresComunas[i]} type="button" className="sivec-visit-map-label"
+            aria-label={`${nombresComunas[i]}, ${cantidad('URBANA', nombresComunas[i])} escenarios`}
+            aria-pressed={zona === 'URBANA' && territorio === nombresComunas[i]}
+            style={{ left: `${x / 5.8}%`, top: `${y / 5.75}%`, '--comuna-color': color }}
+            onClick={() => elegir('URBANA', nombresComunas[i])}>C{i + 1} <span>{cantidad('URBANA', nombresComunas[i])}</span></button>
+        ))}
+      </div>
+      <div className="sivec-visit-map-territorios" aria-label="Corregimientos y territorios por confirmar">
+        {nombresCorregimientos.map(nombre => (
+          <button type="button" key={nombre} aria-pressed={zona === 'RURAL' && territorio === nombre}
+            onClick={() => elegir('RURAL', nombre)}>{nombre} <strong>{cantidad('RURAL', nombre)}</strong></button>
+        ))}
+        {cantidad('URBANA', SIN_COMUNA) > 0 &&
+          <button type="button" aria-pressed={zona === 'URBANA' && territorio === SIN_COMUNA}
+            onClick={() => elegir('URBANA', SIN_COMUNA)}>{SIN_COMUNA} <strong>{cantidad('URBANA', SIN_COMUNA)}</strong></button>}
+        {registros.some(fila => territorioDe(fila)[0] === 'SIN_ZONA') &&
+          <button type="button" aria-pressed={zona === 'SIN_ZONA'}
+            onClick={() => elegir('SIN_ZONA', '')}>Sin territorio asignado</button>}
+      </div>
     </div>
   )
 }
@@ -103,13 +126,15 @@ function ListaEscenarios({ visibles, origen }) {
             <li key={escenario.id_escenario}>
               {escenario.preliminar ? <strong>{escenario.nombre}</strong>
                 : <Link className="offer-text-link" to={`/escenarios/${escenario.id_escenario}`} state={{ origen }}>{escenario.nombre}</Link>}
-              <p className="text-sm">{[escenario.tipo, escenario.ubicacion, escenario.complejo].filter((dato, i, datos) => dato && datos.indexOf(dato) === i).join(' · ')}</p>
+              {escenario.tipo && <p className="text-sm">{[escenario.tipo, escenario.ubicacion].filter(Boolean).join(' · ')}</p>}
               <div className="flex flex-wrap items-center gap-2">
-                {escenario.preliminar
-                  ? <span className="sivec-status sivec-status-neutral">{escenario.revisionAdicional ? 'Requiere verificación adicional' : 'Pendiente de validación institucional'}</span>
-                  : <Semaforo estado={escenario.estado_semaforo} />}
-
+                {!escenario.preliminar && <Semaforo estado={escenario.estado_semaforo} />}
+                {escenario.paginaVisita && <span className="sivec-status sivec-status-neutral">
+                  Visita · {escenario.estadoVisita || 'Estado sin marcar'} · p. {escenario.paginaVisita}
+                </span>}
               </div>
+              {escenario.enlaceVisita && <a href={escenario.enlaceVisita} target="_blank" rel="noreferrer"
+                className="offer-text-link text-sm">Referencia de ubicación del PDF</a>}
             </li>
           ))}</ul>
           </div>)}
@@ -143,17 +168,26 @@ export function MapaPublico({ enInicio = false }) {
       .then(({ data }) => {
         if (activa) setConsulta({ filas: data.data })
       })
-      .catch(() => { if (activa) setConsulta({ error: 'No se pudo consultar el inventario registrado en SIVEC. Puedes consultar las referencias preliminares.' }) })
+      .catch(() => { if (activa) setConsulta({ error: 'No se pudo consultar el inventario registrado en SIVEC. Puedes consultar las fichas de visita.' }) })
     return () => { activa = false }
   }, [reintento])
 
   const inventario = useMemo(() => {
     const registrados = consulta?.filas || []
-    const nombresRegistrados = new Set(registrados.map(escenario => normalizarNombre(escenario.nombre.trim())))
-    return [
-      ...registrados,
-      ...inventarioPreliminar.filter(escenario => !nombresRegistrados.has(normalizarNombre(escenario.nombre)))
-    ]
+    const visitasPendientes = new Map(inventarioVisitas.map(fila => [normalizarNombre(fila.nombre), fila]))
+    const conVisita = registrados.map(escenario => {
+      const clave = normalizarNombre(escenario.nombre)
+      const visita = visitasPendientes.get(clave)
+      if (!visita) return escenario
+      visitasPendientes.delete(clave)
+      return {
+        ...escenario,
+        paginaVisita: visita.paginaVisita,
+        estadoVisita: visita.estadoVisita,
+        enlaceVisita: visita.enlaceVisita
+      }
+    })
+    return [...conVisita, ...visitasPendientes.values()]
   }, [consulta])
   const enZona = useMemo(() => inventario.filter(escenario => !zona || territorioDe(escenario)[0] === zona), [inventario, zona])
   const divisiones = zona && zona !== 'SIN_ZONA' ? [...new Set(enZona.map(escenario => territorioDe(escenario)[1]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es')) : []
@@ -168,8 +202,8 @@ export function MapaPublico({ enInicio = false }) {
     return (!zona || zonaRegistro === zona) &&
       (!territorio || territorioRegistro === territorio || escenario.barrio === territorio)
   })
-  const visibles = enTerritorio.filter(escenario => !color || escenario.estado_semaforo === color)
-  const registrosEsquema = enBusqueda.filter(escenario => !color || escenario.estado_semaforo === color)
+  const visibles = enTerritorio.filter(escenario => !color || estadoParaFiltrar(escenario) === color)
+  const registrosEsquema = enBusqueda.filter(escenario => !color || estadoParaFiltrar(escenario) === color)
   const elegirTerritorio = (zonaId, nombre) => {
     const mismaSeleccion = zona === zonaId && territorio === nombre
     setZona(mismaSeleccion ? '' : zonaId)
@@ -177,13 +211,13 @@ export function MapaPublico({ enInicio = false }) {
     if (!escritorio) setListaAbierta(true)
   }
   const total = enTerritorio.length
-  const totalPreliminar = visibles.filter(escenario => escenario.preliminar).length
+  const totalVisitas = visibles.filter(escenario => escenario.paginaVisita).length
   const filtrosRegreso = new URLSearchParams(Object.entries({ estado: color, zona, territorio, q: busqueda }).filter(([, valor]) => valor))
   const origen = { pathname: enInicio ? '/' : '/escenarios', search: filtrosRegreso.toString(), hash: '#mapa-escenarios' }
   const Encabezado = enInicio ? 'h2' : 'h1'
 
   return (
-    <section className={`offer-container sivec-map-module space-y-4${enInicio ? ' sivec-map-module-dark' : ''}`} id="mapa-escenarios" aria-labelledby="titulo-mapa-publico">
+    <section className="offer-container sivec-map-module space-y-4 sivec-map-module-dark sivec-visit-module" id="mapa-escenarios" aria-labelledby="titulo-mapa-publico">
         <header className="offer-page-heading sivec-map-header">
           <div>
             <Encabezado id="titulo-mapa-publico">Escenarios de Apartadó</Encabezado>
@@ -222,16 +256,16 @@ export function MapaPublico({ enInicio = false }) {
               className={`sivec-button sivec-button-${color === estado ? 'primary' : 'secondary'}`}
               onClick={() => setColor(estado)}>
               {etiqueta}
-              <span className="sivec-map-count">{estado ? enTerritorio.filter(fila => fila.estado_semaforo === estado).length : total}</span>
+              <span className="sivec-map-count">{estado ? enTerritorio.filter(fila => estadoParaFiltrar(fila) === estado).length : total}</span>
             </button>
           ))}
         </div>
-        <p className="text-sm" role="status">{visibles.length} de {total} registros · {totalPreliminar} preliminares</p>
-        <p className="text-sm">El inventario preliminar se basa en el documento compartido, que cita el Plan de Desarrollo de Apartadó 2020–2023. Las comunas se agrupan según el catálogo territorial disponible. Los registros ambiguos y adicionales quedan pendientes de verificación institucional.</p>
+        <p className="text-sm" role="status">{visibles.length} de {total} registros · {totalVisitas} fichas de visita</p>
+        <p className="text-sm">Fuente documental: «Visita a escenarios deportivos», Municipio de Apartadó. Las valoraciones de visita son referencias del PDF. El semáforo vigente se muestra en los escenarios registrados en SIVEC.</p>
         <div className="sivec-map-layout">
           <section className="sivec-card sivec-map-panel" aria-labelledby="titulo-mapa">
             <h2 id="titulo-mapa" className="text-lg font-bold">Esquema territorial de Apartadó</h2>
-            <p className="text-sm">Esquema sin escala ni límites geográficos. Selecciona un territorio para filtrar el listado.</p>
+            <p className="text-sm">Mapa esquemático. Selecciona una comuna o corregimiento para ver sus escenarios.</p>
             <EsquemaTerritorial registros={registrosEsquema} zona={zona} territorio={territorio} elegir={elegirTerritorio} />
           </section>
           <details className="sivec-card sivec-map-inventory" open={escritorio || listaAbierta} onToggle={event => {
