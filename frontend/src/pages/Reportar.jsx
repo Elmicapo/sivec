@@ -1,5 +1,6 @@
 import RegresoPanel from '../components/RegresoPanel'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import MapaReporteCiudadano from '../components/MapaReporteCiudadano'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { crearReporte, crearSolicitudEscenario, getEscenarios } from '../services/veeduriaService'
 import { getDisciplinasActivas } from '../services/deportesService'
 
@@ -146,6 +147,12 @@ export default function Reportar() {
   const [ubicacionGps, setUbicacionGps] = useState(null)
   const [solicitandoGps, setSolicitandoGps] = useState(false)
   const solicitudGpsRef = useRef(0)
+  const solicitudEscenarioGps = useRef(0)
+  const seleccionarEscenario = useCallback(id => {
+    solicitudEscenarioGps.current += 1
+    setForm(actual => ({ ...actual, id_escenario: String(id) }))
+    setErrores(actual => ({ ...actual, id_escenario: '' }))
+  }, [])
   const [errorGps, setErrorGps] = useState('')
   const [fotos, setFotos] = useState([])
   const fotosRef = useRef([])
@@ -663,6 +670,8 @@ export default function Reportar() {
 
               {form.tipo_escenario === 'existente' ? (
                 <div className="space-y-4">
+                  <MapaReporteCiudadano escenarios={escenarios} seleccionado={form.id_escenario}
+                    elegir={seleccionarEscenario} solicitudGps={solicitudEscenarioGps} />
                   <Campo id="buscar-escenario" etiqueta="Buscar escenario" error={errores.id_escenario}>
                     <input
                       id="buscar-escenario"
@@ -690,10 +699,7 @@ export default function Reportar() {
                             type="button"
                             role="option"
                             aria-selected={seleccionado}
-                            onClick={() => {
-                              actualizar('id_escenario', String(escenario.id_escenario))
-                              setErrores((actual) => ({ ...actual, id_escenario: '' }))
-                            }}
+                            onClick={() => seleccionarEscenario(escenario.id_escenario)}
                             className={`rounded-xl border p-3 text-left transition ${seleccionado ? 'border-cyan-300 bg-cyan-300/10' : 'border-slate-800 bg-slate-950/50 hover:border-slate-600'}`}
                           >
                             <span className="block font-semibold text-white">{escenario.nombre}</span>
