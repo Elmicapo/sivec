@@ -1,4 +1,4 @@
-const { leerBusqueda, filtrar, enviarCsv, enviarPdf, responderVeeduria } = require('../utils/exportacion');
+const { leerBusqueda, filtrar, enviarCsv, enviarInforme, responderVeeduria } = require('../utils/exportacion');
 const db = require('../config/db');
 const { responderErrorInterno } = require('../utils/safeError');
 const { assertSchemaObjectsAvailable, SchemaNotReadyError } = require('../utils/schemaAvailability');
@@ -112,24 +112,28 @@ function tablasInforme(grupos) {
     return {
         disciplinas: {
             titulo: 'Disciplinas, actividad y participación',
+            nombreHoja: 'Disciplinas',
             columnas: ['Disciplina', 'Categoría', 'Horarios activos', 'Inscripciones activas', 'Cupo'],
             proporciones: [32, 18, 16, 21, 13],
             filas: grupos.disciplinas.map(d => [d.nombre, d.categoria, d.horarios, d.inscripciones, d.cupo_maximo])
         },
         escenarios: {
             titulo: 'Escenarios por semáforo',
+            nombreHoja: 'Escenarios',
             columnas: ['Estado vigente', 'Escenario', 'Total del estado'],
             proporciones: [23, 58, 19],
             filas: grupos.escenarios.map(e => [e.estado_semaforo, e.nombre, totales.get(e.estado_semaforo)])
         },
         entrenadores: {
             titulo: 'Entrenadores activos',
+            nombreHoja: 'Entrenadores',
             columnas: ['Entrenador', 'Disciplinas vinculadas'],
             proporciones: [32, 68],
             filas: grupos.entrenadores.map(e => [e.nombre_completo, e.deportes || 'Sin disciplinas'])
         },
         inscritos: {
             titulo: 'Deportistas por disciplina',
+            nombreHoja: 'Deportistas',
             columnas: ['Disciplina', 'Deportistas únicos con inscripción activa'],
             proporciones: [67, 33],
             filas: [...porDisciplina.values()].map(({ nombre, personas }) => [nombre, personas.size])
@@ -174,8 +178,8 @@ const informeGeneral = async (req, res) => {
             const data = seccion === 'todas' ? grupos : { [seccion]: grupos[seccion] };
             return res.json({ success: true, data, tablas: seleccion });
         }
-        if (req.formatoExportacion === 'pdf') {
-            return await enviarPdf(res, 'informe-general', 'Informe general del programa',
+        if (req.formatoExportacion !== 'csv') {
+            return await enviarInforme(res, req.formatoExportacion, 'informe-general', 'Informe general del programa',
                 `Filtros aplicados · Búsqueda: ${req.query?.q?.trim() || 'Todas'} · Sección: ${tablas[seccion]?.titulo || 'Todas'}`, Object.values(seleccion));
         }
         if (seccion === 'todas') {

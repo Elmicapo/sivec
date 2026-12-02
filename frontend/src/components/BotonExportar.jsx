@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import api from '../services/api'
 
-export default function BotonExportar({ ruta, filtros, disabled, formato = 'csv' }) {
+export default function BotonExportar({ ruta, filtros, disabled, formato = 'xlsx' }) {
   const [exportando, setExportando] = useState(false)
   const [error, setError] = useState('')
   async function exportar() {
@@ -29,7 +29,7 @@ export default function BotonExportar({ ruta, filtros, disabled, formato = 'csv'
   return (
     <div>
       <button type="button" className="sivec-button sivec-button-secondary" onClick={exportar} disabled={disabled || exportando}>
-        {exportando ? 'Exportando…' : `Exportar ${formato.toUpperCase()}`}
+        {exportando ? 'Exportando…' : `Exportar ${(formato === 'xlsx' ? 'Excel' : 'PDF')}`}
       </button>
       {error && <p role="alert" className="sivec-alert sivec-alert-error mt-2">{error}</p>}
     </div>

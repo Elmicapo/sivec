@@ -53,3 +53,21 @@ test('el filtro territorial coincide en lista y CSV, incluso sin coordenadas', (
     assert.doesNotMatch(csv.cuerpo, /Cancha sur/);
     assert.equal(invalida.codigo, 400);
 });
+
+test('Excel conserva los filtros y presenta los reportes como celdas editables', async () => {
+    const { Workbook } = require('exceljs');
+    const res = respuesta();
+    await responderVeeduria({ query: { q: 'area' }, formatoExportacion: 'xlsx' }, res, filas, 'pendientes');
+
+    assert.match(res.headers['Content-Disposition'], /sivec-veeduria-pendientes-\d{4}-\d\d-\d\d\.xlsx/);
+    const libro = new Workbook();
+    await libro.xlsx.load(res.cuerpo);
+    const hoja = libro.getWorksheet('Por revisar');
+    assert.equal(hoja.rowCount, 6);
+    assert.equal(hoja.getCell('A6').value, 1);
+    assert.equal(hoja.getCell('B6').value, filas[0].escenario);
+    assert.equal(hoja.getCell('F6').value.toISOString(), '2026-12-01T00:00:00.000Z');
+    assert.equal(hoja.getCell('A5').fill.fgColor.argb, 'FF173F35');
+    assert.equal(hoja.views[0].ySplit, 5);
+    assert.ok(hoja.autoFilter);
+});

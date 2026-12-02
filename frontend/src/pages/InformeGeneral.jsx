@@ -37,7 +37,8 @@ export default function InformeGeneral() {
           <button className="sivec-button sivec-button-primary">Aplicar filtros</button>
           {filtros.q && <button type="button" className="sivec-button sivec-button-secondary"
             onClick={() => { setBusqueda(''); aplicar('') }}>Limpiar</button>}
-          <BotonExportar key={filtros.q} ruta={exportar} filtros={filtros} formato="pdf" disabled={!hayResultados} />
+          <BotonExportar key={`excel-${filtros.q}`} ruta={exportar} filtros={filtros} disabled={!hayResultados} />
+          <BotonExportar key={`pdf-${filtros.q}`} ruta={exportar} filtros={filtros} formato="pdf" disabled={!hayResultados} />
         </form>
         {filtros.q && <p className="text-sm" role="status">Filtro aplicado: «{filtros.q}»</p>}
         {!consulta && <p className="offer-state" role="status">Cargando informe…</p>}
@@ -50,7 +51,6 @@ export default function InformeGeneral() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div><h2 className="sivec-panel-section-title" id={`informe-${clave}`}>{tabla.titulo}</h2>
                 <p className="text-sm">{tabla.filas.length} registros</p></div>
-              <BotonExportar key={filtros.q} ruta={exportar} filtros={{ ...filtros, seccion: clave }} disabled={!tabla.filas.length} />
             </div>
             {tabla.filas.length ? <div className="sivec-table-container" tabIndex={0} role="region" aria-labelledby={`informe-${clave}`}>
               <table className="sivec-table">
